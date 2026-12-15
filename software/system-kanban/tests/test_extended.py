@@ -123,3 +123,14 @@ def test_free_port_selection():
         busy = s.getsockname()[1]
         assert run.port_free("127.0.0.1", busy) is False
         assert run.find_port("127.0.0.1", busy) != busy
+
+
+def test_docker_starter_port_selection(tmp_path, monkeypatch):
+    import docker_up
+    monkeypatch.setattr(docker_up, "ENV_FILE", str(tmp_path / ".env"))
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 28780)); s.listen()
+        port = docker_up.find_port("127.0.0.1", 28780)
+        assert port != 28780 and 28780 < port < 29800
+    docker_up.write_env({"SK_PORT": str(port), "SK_BIND": "127.0.0.1", "SK_ACCESS_TOKEN": "x"})
+    assert docker_up.read_env() == {"SK_PORT": str(port), "SK_BIND": "127.0.0.1", "SK_ACCESS_TOKEN": "x"}

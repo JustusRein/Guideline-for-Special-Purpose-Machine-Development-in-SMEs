@@ -3,7 +3,7 @@
 
 Checks which port is free, starts the web server on it, and opens the browser.
 
-    python run.py                    # first free port from 8000 on, only on this computer
+    python run.py                    # first free port from 28780 on, only on this computer
     python run.py --network          # reachable from other computers in the company network
     python run.py --port 9000        # preferred port (the next free one is used if it is taken)
     python run.py --data D:\\Kanban   # folder for database and files
@@ -56,7 +56,7 @@ def lan_ip() -> str:
 
 def main():
     ap = argparse.ArgumentParser(description="Start System-Kanban")
-    ap.add_argument("--port", type=int, default=int(os.environ.get("SK_PORT", "8000")), help="preferred port (default 8000)")
+    ap.add_argument("--port", type=int, default=int(os.environ.get("SK_PORT", "28780")), help="preferred port (default 28780, rarely used)")
     ap.add_argument("--network", action="store_true", help="listen on all network interfaces (company network)")
     ap.add_argument("--host", default=None, help="explicit host address to listen on")
     ap.add_argument("--data", default=None, help="folder for the database and uploaded files")

@@ -37,37 +37,55 @@ English and German user interface, light and dark mode.
 
 ## Quick start
 
-**Windows:** double-click `start.bat`. **Linux/macOS:** run `./start.sh`.
-On the first start, a virtual environment is created and the required packages are installed (Python ≥ 3.10 is needed).
-The starter **checks which port is free** (from 8000 on), starts the server there, prints the address, and opens the browser:
+### Docker (recommended)
 
-```
-  System-Kanban is running
-  (port 8000 is in use, using 8001 instead)
-  Open:     http://localhost:8001
-  API:      http://localhost:8001/api/docs
-  MCP:      http://localhost:8001/mcp
-  Data:     C:\...\system-kanban\data
-```
-
-Options: `--network` (reachable from other computers in the company network), `--port 9000` (preferred port),
-`--data D:\Kanban` (data folder), `--no-browser`. The same works with `python run.py …` after `pip install -r requirements.txt`.
-
-**Docker (server operation)**
+Requirements: Docker Desktop (Windows/macOS) or Docker Engine (Linux), and Python 3 for the start script.
 
 ```bash
-docker compose up -d --build                 # http://localhost:8000
-SK_PORT=8080 docker compose up -d --build    # other port
+python docker_up.py            # Windows: double-click docker-start.bat · Linux/macOS: ./docker-start.sh
 ```
+
+The start script
+
+1. searches a **free, rarely used localhost port** (from 28780 on; the next free one is used if it is taken),
+2. writes it to `.env` and starts the container with `docker compose up -d --build`,
+3. waits until the web API answers and opens the browser:
+
+```
+  System-Kanban is running in Docker
+  Open:   http://localhost:28780
+  API:    http://localhost:28780/api/docs
+  MCP:    http://localhost:28780/mcp
+  Data:   Docker volume 'kanban-data' (kept when the container is stopped)
+```
+
+By default the port is only bound to `127.0.0.1`, i.e. the tool is reachable only on this computer.
+
+| Command | Effect |
+| --- | --- |
+| `python docker_up.py --network` | reachable from other computers in the company network |
+| `python docker_up.py --port 31415` | preferred port |
+| `python docker_up.py --token <secret>` | require an access token |
+| `python docker_up.py --logs` | show the server log |
+| `python docker_up.py --stop` | stop the container (data is kept) |
+
+Without the script, `docker compose up -d --build` uses `http://localhost:28780`; change it with `SK_PORT=31415 docker compose up -d`.
+The container restarts automatically with Docker.
+
+### Without Docker
+
+**Windows:** double-click `start.bat`. **Linux/macOS:** run `./start.sh`. On the first start, a virtual environment is created and
+the required packages are installed (Python ≥ 3.10). The starter also checks which port is free (from 28780 on), starts the server
+there, and opens the browser. Options: `--network`, `--port 31415`, `--data D:\\Kanban`, `--no-browser`.
 
 ## Data storage and backup
 
-All data is stored in one folder (default `data/` next to `run.py`, in Docker the volume `kanban-data`):
+All data is stored in one place (in Docker the volume `kanban-data`, without Docker the folder `data/` next to `run.py`):
 
 * `system-kanban.sqlite3` – boards, columns, cards, requirements, tags, history
 * `uploads/` – uploaded files (stored under random names; the original file name is kept in the database)
 
-The location and the used space are shown under *⋯ → Board settings*. For a backup, copy the folder while the server is stopped,
+The location and the used space are shown under *⋯ → Board settings*. For a backup, copy the folder while the server is stopped (Docker: `docker run --rm -v system-kanban_kanban-data:/data -v "$PWD":/b alpine tar czf /b/kanban-backup.tgz /data`),
 or download *⋯ → Complete backup (ZIP with files)* per board. A ZIP backup can be imported on any installation
 (*⋯ → Import board*) and also contains the generated documentation as Markdown.
 
@@ -76,7 +94,8 @@ or download *⋯ → Complete backup (ZIP with files)* per board. A ZIP backup c
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SK_DATA_DIR` | `./data` | Folder for the database and uploads |
-| `SK_PORT` | `8000` | Preferred port for `run.py` (the next free port is used if it is taken) |
+| `SK_PORT` | `28780` | Preferred host port (`docker_up.py`, `run.py`, `docker compose`) |
+| `SK_BIND` | `127.0.0.1` | Host address of the Docker port (`0.0.0.0` = whole network) |
 | `SK_ACCESS_TOKEN` | *(empty)* | Optional shared access token. Users sign in once; API and MCP clients send `Authorization: Bearer <token>` |
 | `SK_MAX_UPLOAD_MB` | `50` | Maximum size of an uploaded file |
 | `SK_LLM_BASE_URL` | *(empty)* | OpenAI-compatible API for the built-in assistant, e.g. `http://localhost:11434/v1` (Ollama) |
@@ -98,19 +117,21 @@ There are three ways to continue working with AI:
    confidential development data, a model operated on premises (e.g. Ollama, LM Studio, vLLM) is recommended:
    ```bash
    ollama pull llama3.1
-   SK_LLM_BASE_URL=http://localhost:11434/v1 SK_LLM_MODEL=llama3.1 python run.py
+   # Docker: add to .env, then run python docker_up.py again
+   SK_LLM_BASE_URL=http://host.docker.internal:11434/v1
+   SK_LLM_MODEL=llama3.1
    ```
 3. **MCP server for AI tools.** System-Kanban provides a [Model Context Protocol](https://modelcontextprotocol.io) server at
    `/mcp`. Connected tools can read the context and continue working on the board. Every change appears in the history as
    “AI assistant (MCP)”.
-   * Claude Code: `claude mcp add --transport http system-kanban http://localhost:8000/mcp`
+   * Claude Code: `claude mcp add --transport http system-kanban http://localhost:28780/mcp`
    * Claude Desktop and other stdio clients: use the bridge `mcp_stdio.py` (standard library only):
      ```json
      "mcpServers": {
        "system-kanban": {
          "command": "python",
          "args": ["C:/path/to/system-kanban/mcp_stdio.py"],
-         "env": {"SK_URL": "http://localhost:8000"}
+         "env": {"SK_URL": "http://localhost:28780"}
        }
      }
      ```
@@ -130,7 +151,7 @@ Only connect AI services that are allowed to process your development data.
 
 ```bash
 # create a card in column 5 of board 1
-curl -X POST http://localhost:8000/api/boards/1/cards \
+curl -X POST http://localhost:28780/api/boards/1/cards \
      -H "Content-Type: application/json" -H "X-User: Jane Doe" \
      -d '{"column_id": 5, "title": "Gripper finger", "priority": "high"}'
 ```
@@ -144,7 +165,8 @@ pytest -q
 
 | File | Purpose |
 | --- | --- |
-| `run.py` | Starter: free-port detection, data folder, browser |
+| `docker_up.py` | Docker starter: free, rarely used port, `docker compose up`, health check |
+| `run.py` | Starter without Docker: free-port detection, data folder, browser |
 | `app/main.py` | FastAPI application: REST API, exports, backup, webhooks |
 | `app/db.py` | SQLite storage (one connection per thread, WAL mode, automatic migrations) |
 | `app/docs.py` | Documentation, HTML export and project context |

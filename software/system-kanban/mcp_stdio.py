@@ -3,8 +3,8 @@
 
 Only the Python standard library is needed. Configuration through environment variables:
 
-    SK_URL           address of the server, e.g. http://localhost:8000
-                     (default: the port written by run.py to data/port.txt, else 8000)
+    SK_URL           address of the server, e.g. http://localhost:28780
+                     (default: the port written by run.py (data/port.txt) or docker_up.py (.sk-port), else 28780)
     SK_ACCESS_TOKEN  access token, if the server uses one
 
 Example entry for claude_desktop_config.json:
@@ -12,7 +12,7 @@ Example entry for claude_desktop_config.json:
     "system-kanban": {
       "command": "python",
       "args": ["C:/path/to/system-kanban/mcp_stdio.py"],
-      "env": {"SK_URL": "http://localhost:8000"}
+      "env": {"SK_URL": "http://localhost:28780"}
     }
 """
 import json
@@ -27,12 +27,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def server_url() -> str:
     if os.environ.get("SK_URL"):
         return os.environ["SK_URL"].rstrip("/")
-    try:
-        data_dir = os.environ.get("SK_DATA_DIR", os.path.join(HERE, "data"))
-        with open(os.path.join(data_dir, "port.txt")) as f:
-            return f"http://localhost:{int(f.read().strip())}"
-    except (OSError, ValueError):
-        return "http://localhost:8000"
+    data_dir = os.environ.get("SK_DATA_DIR", os.path.join(HERE, "data"))
+    for path in (os.path.join(HERE, ".sk-port"), os.path.join(data_dir, "port.txt")):
+        try:
+            with open(path) as f:
+                return f"http://localhost:{int(f.read().strip())}"
+        except (OSError, ValueError):
+            pass
+    return "http://localhost:28780"
 
 
 def post(url: str, msg: dict):

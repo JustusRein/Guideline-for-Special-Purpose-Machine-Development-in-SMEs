@@ -32,8 +32,8 @@ its element from concept through iterations to the released version. The web app
 (Docker), and can be integrated into other systems and AI tools through a REST API, webhooks, exports, and an MCP server. It was programmed by Claude (Anthropic)
 as an exemplary implementation on behalf of the authors and has not yet been evaluated in an industrial project.
 
-Start on Windows with `software/system-kanban/start.bat`, on Linux/macOS with `software/system-kanban/start.sh`.
-The starter selects a free port and opens the browser. For server operation, use Docker (`docker compose up -d --build`).
+Start it in Docker with `python software/system-kanban/docker_up.py` (Windows: `docker-start.bat`). The script selects a free,
+rarely used localhost port (from 28780 on), starts the container, and opens the browser. Without Docker, use `start.bat` / `start.sh`.
 AI tools can be connected through the project context, a built-in assistant, and an MCP server; see the
 [software README](software/system-kanban/README.md).
 
