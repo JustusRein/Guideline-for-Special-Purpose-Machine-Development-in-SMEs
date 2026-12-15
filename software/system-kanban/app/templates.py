@@ -45,6 +45,7 @@ TEXT = {
         "element": "First element",
         "iteration_hint": "Document what you tried, decided, and why.",
         "version_hint": "Released version that is ordered or manufactured for the final machine.",
+        "tags_column": "Tags",
     },
     "de": {
         "overall": "Gesamtsystem",
@@ -55,6 +56,7 @@ TEXT = {
         "element": "Erstes Element",
         "iteration_hint": "Dokumentieren, was versucht und entschieden wurde und warum.",
         "version_hint": "Freigegebene Version, die für die fertige Anlage bestellt oder gefertigt wird.",
+        "tags_column": "Tags",
     },
 }
 
@@ -145,3 +147,93 @@ EXAMPLE = {
         ]),
     ],
 }
+
+
+# German version of the example (names as in the German guideline figures).
+EXAMPLE_DE = {
+    "name": "Gehäuse für AM-Prüfstand",
+    "description": "Beispielprojekt: Gehäuse eines Prüfstands für additive Fertigung (3D-Druck). Aus einem exemplarischen "
+                   "Entwicklungsprozess; es wurde nicht mit dem Leitfaden entwickelt und veranschaulicht nur die Struktur.",
+    "task_definition": "Für einen Prüfstand für additive Fertigung ist ein Gehäuse zu entwickeln. Das Gehäuse trennt den 3D-Drucker "
+                       "(AM-Maschine) und seine Elektronik von der Umgebung, hält den Druckraum auf einer stabilen Temperatur und "
+                       "ermöglicht die flexible Befestigung von Sensoren und Kabeln für Versuche. Eine Tür ermöglicht den Zugang für die Wartung.",
+    "context_notes": "Forschungsprüfstand am Institut. Teile werden möglichst selbst gefertigt (3D-Druck, Laserschneiden). "
+                     "Verantwortlich: MM (Gehäuse und Tür), RV (Rahmen, Motoreinheit), JR (Elektronik).",
+    "requirements": [
+        ("non_technical", "Zeitrahmen", "fixed", "Prüfstand nach 6 Wochen einsatzbereit", "high", "medium", "Leitung", ""),
+        ("non_technical", "Materialkosten", "desired", "< 1.500 €", "medium", "low", "Leitung", ""),
+        ("non_technical", "Dokumentation", "fixed", "System-Kanban mit dokumentierten Karten", "medium", "low", "Konstruktion", ""),
+        ("technical", "Wärmebeständigkeit der Wände", "fixed", "≥ 30 °C dauerhaft", "high", "high", "Forschung", "Materialauswahl: PETG oder ASA."),
+        ("technical", "Sensorbefestigung", "fixed", "Raster an Wänden und Boden", "high", "medium", "Forschung", ""),
+        ("technical", "Kabelmanagement", "desired", "Kabel entlang des Rasters geführt", "medium", "low", "Forschung", ""),
+        ("technical", "Separates Elektronikgehäuse", "fixed", "Elektronik außerhalb des Druckraums", "high", "medium", "Sicherheit", ""),
+        ("technical", "Zugang für Wartung", "fixed", "Türmodul mit motorischer Öffnung", "medium", "high", "Betrieb", "Türgröße beeinflusst den Rahmen."),
+    ],
+}
+_DE_COLS = [
+    ("Gehäuse für AM-Prüfstand", [
+        ("Gehäuse für AM-Prüfstand",
+         "Gesamtes Gehäuse des Prüfstands, bestehend aus dem Gehäuse für die AM-Maschine, dem Gehäuse für die Elektronik und der Tür.",
+         "Modulares Gehäuse: je ein Gehäuse für die AM-Maschine und die Elektronik, verbunden durch einen gemeinsamen Rahmen, mit motorisch angetriebenem Türmodul."),
+    ]),
+    ("Gehäuse für AM-Maschine", [
+        ("Gehäuse für AM-Maschine", "Gehäuse um den 3D-Drucker mit Rahmen und Wänden; wird aktuell getestet.", None),
+        ("Rahmen für M-Gehäuse", None, "Steifer Rahmen aus Aluminiumprofilen, der die Wände des Maschinengehäuses trägt."),
+        ("Wände für M-Gehäuse", None, "Hitzebeständige (30 °C) Wände mit einem flexiblen Raster für Sensorbefestigung und Kabelmanagement."),
+    ]),
+    ("Gehäuse für Elektronik", [
+        ("Gehäuse für Elektronik", "Separates Gehäuse für Netzteil und Steuerung; zurückgestellt, bis das Maschinengehäuse getestet ist.", None),
+        ("Rahmen für E-Gehäuse", None, "Rahmen mit Rasterboden zur Befestigung der Elektronikkomponenten."),
+        ("Wände für E-Gehäuse", None, "Geschlossene Wände mit Öffnungen für Kabel und Belüftung."),
+    ]),
+    ("Gehäusetür", [
+        ("Gehäusetür", "Motorisch angetriebenes Türmodul, das den Zugang zum Prüfstand ermöglicht.", None),
+        ("Motoreinheit", None, "Motoreinheit, die das Kettentür-Modul bewegt."),
+        ("Kettentür-Modul", None, "Flexible Tür aus Kettengliedern, die aufgerollt werden kann."),
+    ]),
+]
+_DE_EXTRA = {
+    "Wände für M-Gehäuse": {
+        "iterations": [
+            "Ideen: PETG- oder ASA-Filament; Multiboard-Raster (multiboard.io) für Wände und Boden; selbst entworfenes Raster für Wände und Boden.",
+            "Testdruck einer Bodenplatte mit Multiboard-Raster: für den Boden nicht steif genug.",
+        ],
+        "versions": ["PETG-Filament. Multiboard-Raster für die Wände, da für die meisten Sensoren bereits Halter existieren. "
+                     "Selbst entworfene Bodenplatten, da die Multiboard-Platten nicht steif genug sind."],
+        "checklist": ["Wände konstruieren", "Boden konstruieren", "Wandbefestigung konstruieren", "Bodenbefestigung konstruieren",
+                      "Wände und Befestigungen fertigen", "Boden und Befestigungen fertigen"],
+        "links": ["FEM-Ergebnisse", "Fertigungs-G-Code-Dateien", "CAD-Dateien", "Technische Zeichnungen"],
+    },
+    "Rahmen für M-Gehäuse": {"versions": ["Rahmen aus Aluminiumprofilen 20 × 20 mm."]},
+}
+
+
+def _german_columns():
+    out = []
+    for (en_name, overall, en_cards), (de_name, de_cards) in zip(EXAMPLE["columns"], _DE_COLS):
+        cards = []
+        for c, (title, summary, concept) in zip(en_cards, de_cards):
+            c = dict(c, title=title)
+            if summary is not None:
+                c["summary"] = summary
+            if concept is not None:
+                c["concept"] = concept
+            ex = _DE_EXTRA.get(title, {})
+            if "iterations" in ex:
+                c["iterations"] = [dict(i, text=tx) for i, tx in zip(c["iterations"], ex["iterations"])]
+            if "versions" in ex:
+                c["versions"] = [dict(v, text=tx) for v, tx in zip(c["versions"], ex["versions"])]
+            if "checklist" in ex:
+                c["checklist"] = [dict(i, text=tx) for i, tx in zip(c["checklist"], ex["checklist"])]
+            if "links" in ex:
+                c["links"] = [dict(i, label=tx) for i, tx in zip(c["links"], ex["links"])]
+            cards.append(c)
+        out.append((de_name, overall, cards))
+    return out
+
+
+EXAMPLE_DE["columns"] = _german_columns()
+
+
+def example(lang: str):
+    return EXAMPLE_DE if lang == "de" else EXAMPLE

@@ -21,16 +21,20 @@ network at no cost, and can be integrated into other systems through a REST API,
 | Columns = subsystems, leftmost column = overall system (E.4) | Columns are created from the system structure; the overall-system column always stays first |
 | First card of each column describes the submodule | Submodule card is created with each column, stays on top, and is renamed with its column |
 | Tags instead of status columns (E.5) | Recommended tags in English or German, editable colours and descriptions, filter by tag |
-| Filter by “Task” for the classic Kanban view | **Task view**: task cards grouped by status, drag & drop to change the status |
+| Filter by “Task” for the classic Kanban view (E.1) | **Task view**: classic Kanban status view with the columns On hold, Not started, In progress, Testing, Waiting for approval, Completed; task cards only or all cards; drag & drop changes status and tags |
 | Card stores responsible persons, subsystem, status, priority, and dates | Card fields incl. progress, start and due date (overdue cards are highlighted) |
 | Notes structured as Concept → Iterations → Version 1.0 (E.7) | Dedicated sections; iterations as a dated timeline; several released versions (1.0, 1.1, 2.0) |
 | Checklist and attachments (CAD files, drawings) | Checklist, file upload with image preview, links to file locations |
 | Linked text document: submodules = chapters, cards = sub-chapters | **Documentation view** generated from the board, incl. task definition and requirements; export as Markdown or printable HTML (PDF) |
-| Template board (E.8) | Board templates: guideline template, empty board, filled example |
+| Template board (E.8, Fig. E.5) | Board templates: guideline template (overall system, submodules, element card with concept/iterations/version, and a *Tags* column with one explanation card per tag), empty board, filled example |
 | Export as table | CSV (Excel), JSON, complete backup as ZIP including all files, import of JSON and ZIP |
 
 The user interface is in **English by default**; German can be selected with the language button (*EN/DE*) and is remembered per browser.
-The built-in **example project** is the enclosure of an additive manufacturing test cell from the guideline (with CAD images).
+The **example project** is the enclosure of the additive manufacturing (3D printer) test cell from the guideline, with all four
+subsystems (overall system, enclosure for the AM machine, enclosure for the electronics, enclosure door), ten cards with CAD images,
+task definition, and requirements list. It is created automatically on the first start (in English; `SK_SEED_LANGUAGE=de` for German)
+and can be created again in English or German via *New board → Example*. Ready-made backups for import are in [`examples/`](examples/).
+The System-Kanban figures of the guideline (E.1, E.2, E.4, E.5 and the card templates in the appendix) are screenshots of this example.
 
 Additional features: **AI integration** (project context, built-in assistant, MCP server for AI tools), full-text search, filter by
 person, history of every change, drag & drop of cards and columns, automatic refresh when colleagues change the board,
@@ -101,6 +105,8 @@ or download *⋯ → Complete backup (ZIP with files)* per board. A ZIP backup c
 | `SK_BIND` | `127.0.0.1` | Host address of the Docker port (`0.0.0.0` = whole network) |
 | `SK_ACCESS_TOKEN` | *(empty)* | Optional shared access token. Users sign in once; API and MCP clients send `Authorization: Bearer <token>` |
 | `SK_MAX_UPLOAD_MB` | `50` | Maximum size of an uploaded file |
+| `SK_SEED_EXAMPLE` | `1` | Create the example project on the first start (`0` = start empty) |
+| `SK_SEED_LANGUAGE` | `en` | Language of the example project created on the first start (`en` or `de`) |
 | `SK_LLM_BASE_URL` | *(empty)* | OpenAI-compatible API for the built-in assistant, e.g. `http://localhost:11434/v1` (Ollama) |
 | `SK_LLM_MODEL` | *(empty)* | Model name, e.g. `llama3.1` |
 | `SK_LLM_API_KEY` | *(empty)* | API key, if the service needs one |
@@ -192,7 +198,7 @@ Spalten sind die Subsysteme der Systemstruktur, Tags zeigen den Status, und jede
 Iterationen bis zur freigegebenen Version. Aufgabenstellung und Anforderungsliste (Aktivität B) werden in der Projektansicht gepflegt.
 Das Werkzeug ist ein Prototyp und kostenlos nutzbar (MIT-Lizenz). Start unter Windows per Doppelklick auf `start.bat`; der Starter
 sucht automatisch einen freien Port und öffnet den Browser. Für den Betrieb im Firmennetz gibt es `--network` oder Docker.
-Daten liegen in einem Ordner (SQLite-Datenbank und Dateien); pro Board kann eine vollständige ZIP-Sicherung erstellt werden.
+Beim ersten Start wird das Beispielprojekt aus dem Leitfaden angelegt (Gehäuse für den AM-Prüfstand mit allen Subsystemen; Sicherungen zum Import auf Deutsch und Englisch im Ordner `examples/`). Daten liegen in einem Ordner (SQLite-Datenbank und Dateien); pro Board kann eine vollständige ZIP-Sicherung erstellt werden.
 KI-Werkzeuge lassen sich über den Projektkontext, einen eingebauten Assistenten (z. B. mit einem lokalen Sprachmodell) und einen
 MCP-Server einbinden. Die Oberfläche ist auf Deutsch und Englisch verfügbar. Die Software wurde im Auftrag der Autoren von Claude (Anthropic) als Beispielimplementierung programmiert
 und ist durch automatisierte Tests abgesichert; eine Evaluation in einem Industrieprojekt steht noch aus.

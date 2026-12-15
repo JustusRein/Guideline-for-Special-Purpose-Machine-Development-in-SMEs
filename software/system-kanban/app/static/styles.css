@@ -295,3 +295,6 @@ textarea.auto { resize: none; overflow: hidden; }
 
 .brand img { background: #fff; border-radius: 8px; padding: 1px; }
 .login-card img { align-self: center; }
+
+.taskbar{display:flex;gap:18px;align-items:center;padding:10px 16px 0;font-size:13px}
+.taskbar .check{display:flex;gap:6px;align-items:center;cursor:pointer}

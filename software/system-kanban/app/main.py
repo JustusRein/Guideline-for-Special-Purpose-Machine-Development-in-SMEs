@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field
 
 from . import db
 from .docs import board_to_markdown, board_to_html, board_to_context
-from .templates import EXAMPLE, TEXT, tag_rows
+from .templates import EXAMPLE, TEXT, example, tag_rows
 
 VERSION = "0.1.0"
 ACCESS_TOKEN = os.environ.get("SK_ACCESS_TOKEN", "")
@@ -283,7 +283,8 @@ def _rel_date(v):
     return v
 
 
-def _build_example(con, bid, keys, who, ts):
+def _build_example(con, bid, keys, who, ts, lang="en"):
+    EXAMPLE = example(lang)
     con.execute("UPDATE boards SET task_definition=?, context_notes=? WHERE id=?",
                 (EXAMPLE["task_definition"], EXAMPLE["context_notes"], bid))
     counters = {"technical": 0, "non_technical": 0}
@@ -310,7 +311,7 @@ def _build_example(con, bid, keys, who, ts):
                     data = src.read()
                     dst.write(data)
                 con.execute("INSERT INTO attachments(card_id, filename, stored_name, mime, size, uploaded_by, uploaded_at) VALUES (?,?,?,?,?,?,?)",
-                            (cid, f"CAD image {img}", stored, "image/png", len(data), who, ts))
+                            (cid, f"{'CAD-Bild' if lang == 'de' else 'CAD image'} {img}", stored, "image/png", len(data), who, ts))
 
 
 def build_board(con, body: BoardIn, who: str) -> int:
@@ -319,7 +320,7 @@ def build_board(con, body: BoardIn, who: str) -> int:
     ts = db.now()
     name, desc = body.name, body.description
     if body.template == "example" and not desc:
-        desc = EXAMPLE["description"]
+        desc = example(lang)["description"]
     bid = con.execute("INSERT INTO boards(name, description, created_at, updated_at) VALUES (?,?,?,?)",
                       (name, desc, ts, ts)).lastrowid
     for t in tag_rows(lang):
@@ -327,7 +328,7 @@ def build_board(con, body: BoardIn, who: str) -> int:
                     (bid, t["key"], t["name"], t["color"], t["description"], t["position"]))
     keys = tag_ids_by_key(con, bid)
     if body.template == "example":
-        _build_example(con, bid, keys, who, ts)
+        _build_example(con, bid, keys, who, ts, lang)
     elif body.template == "guideline":
         col = insert_column(con, bid, name, True)
         insert_card(con, bid, col, {"title": name, "kind": "overall", "summary": tx["overall_summary"],
@@ -343,6 +344,10 @@ def build_board(con, body: BoardIn, who: str) -> int:
                                           "iterations": [{"date": ts[:10], "author": who, "text": tx["iteration_hint"]}],
                                           "versions": [{"version": "1.0", "date": "", "text": tx["version_hint"]}]},
                             [keys["task"]])
+        # Column with one explanation card per recommended tag (guideline Fig. E.5)
+        tc = insert_column(con, bid, tx["tags_column"])
+        for t in tag_rows(lang):
+            insert_card(con, bid, tc, {"title": t["name"], "summary": t["description"]}, [keys[t["key"]]])
     else:
         insert_column(con, bid, name, True)
         for s in body.subsystems:
@@ -361,6 +366,30 @@ def full_board(con, board_id):
     b["requirements"] = [dict(r) for r in con.execute(
         "SELECT * FROM requirements WHERE board_id=? ORDER BY category, position, id", (board_id,))]
     return b
+
+
+# --------------------------------------------------------------------------- first start
+@app.on_event("startup")
+def seed_example():
+    """On the very first start, create the example project (3D printer enclosure from the guideline).
+
+    Set SK_SEED_EXAMPLE=0 to start with an empty installation. A marker file prevents the example from being
+    created again after it was deleted.
+    """
+    if os.environ.get("SK_SEED_EXAMPLE", "1") == "0":
+        return
+    marker = os.path.join(os.path.dirname(os.path.abspath(db.DB_PATH)), ".example-created")
+    if os.path.exists(marker):
+        return
+    lang = os.environ.get("SK_SEED_LANGUAGE", "en")
+    with db.tx() as con:
+        if con.execute("SELECT COUNT(*) FROM boards").fetchone()[0] == 0:
+            build_board(con, BoardIn(name=example(lang)["name"], template="example", language=lang), "System-Kanban")
+    try:
+        os.makedirs(os.path.dirname(marker), exist_ok=True)
+        open(marker, "w").write("The example project was created on the first start.\n")
+    except OSError:
+        pass
 
 
 # --------------------------------------------------------------------------- pages

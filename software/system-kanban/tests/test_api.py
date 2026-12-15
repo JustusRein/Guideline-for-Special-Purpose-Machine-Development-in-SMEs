@@ -26,10 +26,12 @@ def make(client, **kw):
 def test_guideline_template_structure(client):
     b = make(client)
     names = [c["name"] for c in b["columns"]]
-    assert names == ["Bottle cap assembly", "Feeder", "Gripper"]
+    assert names == ["Bottle cap assembly", "Feeder", "Gripper", "Tags"]
     assert b["columns"][0]["is_overall"] == 1
     keys = {t["key"] for t in b["tags"]}
     assert {"task", "submodule", "complete_assembly", "waiting_approval", "rejected"} <= keys
+    tag_cards = [c for c in b["cards"] if c["column_id"] == b["columns"][3]["id"]]
+    assert len(tag_cards) == len(b["tags"])  # one explanation card per tag (Fig. E.5)
     first = [c for c in b["cards"] if c["column_id"] == b["columns"][1]["id"]]
     assert first[0]["kind"] == "submodule" and first[0]["title"] == "Feeder"
     assert first[1]["versions"][0]["version"] == "1.0"
@@ -85,8 +87,8 @@ def test_column_rename_keeps_submodule_card(client):
 def test_reorder_keeps_overall_first(client):
     b = make(client)
     ids = [c["id"] for c in b["columns"]]
-    r = client.post(f"/api/boards/{b['id']}/columns/reorder", json={"ids": [ids[2], ids[0], ids[1]]})
-    assert r.json()["ids"] == [ids[0], ids[2], ids[1]]
+    r = client.post(f"/api/boards/{b['id']}/columns/reorder", json={"ids": [ids[2], ids[0], ids[1], ids[3]]})
+    assert r.json()["ids"] == [ids[0], ids[2], ids[1], ids[3]]
 
 
 def test_attachments(client):
@@ -116,3 +118,12 @@ def test_access_token(monkeypatch, client):
     assert client.get("/api/boards").status_code == 401
     assert client.get("/api/boards", headers={"Authorization": "Bearer s3cret"}).status_code == 200
     assert client.get("/api/health").status_code == 200
+
+
+def test_german_example(client):
+    r = client.post("/api/boards", json={"name": "Beispiel", "template": "example", "language": "de"})
+    b = r.json()
+    assert [c["name"] for c in b["columns"]][:2] == ["Gehäuse für AM-Prüfstand", "Gehäuse für AM-Maschine"]
+    assert len(b["cards"]) == 10 and len(b["requirements"]) == 8
+    walls = next(c for c in b["cards"] if c["title"] == "Wände für M-Gehäuse")
+    assert walls["checklist"][0]["text"] == "Wände konstruieren"

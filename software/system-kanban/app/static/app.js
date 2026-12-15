@@ -10,7 +10,7 @@ const I18N = {
     welcomeTitle: 'Plan tasks along the system structure', welcomeLead: 'System-Kanban combines the system structure of a machine with task planning and documentation. Columns are the subsystems, tags show the status, and every card documents its element from concept to released version.',
     newBoard: 'New board', newBoardSub: 'Start from the guideline template and enter the subsystems of your system structure.',
     exampleBoard: 'Example board', exampleBoardSub: 'Explore a filled example: enclosure for an additive manufacturing test cell.',
-    importBoard: 'Import', importBoardSub: 'Load a board from a System-Kanban JSON export.',
+    importBoard: 'Import', importBoardSub: 'Load a board from a System-Kanban JSON export or ZIP backup (e.g. the example in examples/).',
     yourBoards: 'Your boards', cards: 'cards', columns: 'columns',
     ex1t: 'Columns = subsystems', ex1: 'Derived from the system structure. The leftmost column is the overall system.',
     ex2t: 'Tags = status', ex2: 'Filter by “Task” for the classic Kanban view, or use the task view.',
@@ -44,7 +44,8 @@ const I18N = {
     apiDocs: 'Interactive API documentation', aiContext: 'Project context for AI assistants (Markdown)', webhooks: 'Webhooks',
     webhookLead: 'Each change (card created, updated, moved, …) is sent as JSON via POST.', addWebhook: 'Add webhook', secretPh: 'Secret (optional, HMAC-SHA256)',
     docLinkBoard: 'Link to the linked text document', print: 'Print / PDF', download: 'Download Markdown',
-    taskViewHint: 'Cards with the tag “Task”, grouped by status.', noTasks: 'No cards with the tag “Task” yet.',
+    taskViewHint: 'Classic Kanban view: cards with the tag “Task”, grouped by status.', noTasks: 'No cards with the tag “Task” yet.',
+    allCardsHint: 'Classic Kanban view of all cards, grouped by status.', showAllCards: 'Show all cards', onHoldCol: 'On hold', testingCol: 'Testing', approvalCol: 'Waiting for approval',
     overdue: 'overdue', noBoard: 'No board selected', filesTooLarge: 'Upload failed', importDone: 'Board imported', created: 'Board created',
     in: 'in', shown: 'shown', of: 'of', open: 'Open', widen: 'Wide view',
     viewProject: 'Project', viewAI: 'AI',
@@ -68,7 +69,7 @@ const I18N = {
     welcomeTitle: 'Aufgaben entlang der Systemstruktur planen', welcomeLead: 'System-Kanban verbindet die Systemstruktur einer Maschine mit Aufgabenplanung und Dokumentation. Spalten sind die Subsysteme, Tags zeigen den Status, und jede Karte dokumentiert ihr Element vom Konzept bis zur freigegebenen Version.',
     newBoard: 'Neues Board', newBoardSub: 'Mit der Vorlage aus dem Leitfaden starten und die Subsysteme der Systemstruktur eintragen.',
     exampleBoard: 'Beispiel-Board', exampleBoardSub: 'Ein ausgefülltes Beispiel ansehen: Gehäuse einer Prüfzelle für additive Fertigung.',
-    importBoard: 'Importieren', importBoardSub: 'Ein Board aus einem System-Kanban-JSON-Export laden.',
+    importBoard: 'Importieren', importBoardSub: 'Ein Board aus einem System-Kanban-JSON-Export oder einer ZIP-Sicherung laden (z. B. das Beispiel in examples/).',
     yourBoards: 'Ihre Boards', cards: 'Karten', columns: 'Spalten',
     ex1t: 'Spalten = Subsysteme', ex1: 'Abgeleitet aus der Systemstruktur. Ganz links steht das Gesamtsystem.',
     ex2t: 'Tags = Status', ex2: 'Nach „Task“ filtern ergibt die klassische Kanban-Ansicht – oder die Aufgabenansicht nutzen.',
@@ -102,7 +103,8 @@ const I18N = {
     apiDocs: 'Interaktive API-Dokumentation', aiContext: 'Projektkontext für KI-Assistenten (Markdown)', webhooks: 'Webhooks',
     webhookLead: 'Jede Änderung (Karte angelegt, geändert, verschoben, …) wird als JSON per POST gesendet.', addWebhook: 'Webhook hinzufügen', secretPh: 'Secret (optional, HMAC-SHA256)',
     docLinkBoard: 'Link zum verlinkten Textdokument', print: 'Drucken / PDF', download: 'Markdown herunterladen',
-    taskViewHint: 'Karten mit dem Tag „Task“, gruppiert nach Status.', noTasks: 'Noch keine Karten mit dem Tag „Task“.',
+    taskViewHint: 'Klassische Kanban-Ansicht: Karten mit dem Tag „Task“, gruppiert nach Status.', noTasks: 'Noch keine Karten mit dem Tag „Task“.',
+    allCardsHint: 'Klassische Kanban-Ansicht aller Karten, gruppiert nach Status.', showAllCards: 'Alle Karten zeigen', onHoldCol: 'Zurückgestellt', testingCol: 'Testen', approvalCol: 'Warte auf Freigabe',
     overdue: 'überfällig', noBoard: 'Kein Board gewählt', filesTooLarge: 'Hochladen fehlgeschlagen', importDone: 'Board importiert', created: 'Board angelegt',
     in: 'in', shown: 'angezeigt', of: 'von', open: 'Öffnen', widen: 'Breite Ansicht',
     viewProject: 'Projekt', viewAI: 'KI',
@@ -433,19 +435,47 @@ function popMenu(anchor, items) {
 }
 
 // ------------------------------------------------------------------ task view
+// Classic Kanban status view (guideline Fig. E.1): columns are workflow states. The "In progress" state is subdivided by
+// the workflow tags On Hold, Testing and Waiting for Approval. By default only cards tagged "Task" are shown
+// (filter by "Task" = classic Kanban view); the switch shows all element and submodule cards.
+const FLOW = [
+  { key: 'on_hold', label: 'onHoldCol', tag: 'on_hold' },
+  { key: 'not_started', label: 'notStarted', status: 'not_started' },
+  { key: 'in_progress', label: 'inProgress', status: 'in_progress' },
+  { key: 'testing', label: 'testingCol', tag: 'testing' },
+  { key: 'waiting_approval', label: 'approvalCol', tag: 'waiting_approval' },
+  { key: 'completed', label: 'completed', status: 'completed' },
+];
+function flowOf(c) {
+  if (c.status === 'completed') return 'completed';
+  for (const k of ['on_hold', 'waiting_approval', 'testing']) { const tg = tagKey(k); if (tg && c.tags.includes(tg.id)) return k; }
+  return c.status;
+}
 function renderTasks(main) {
   const task = tagKey('task');
-  const pool = S.board.cards.filter((c) => c.kind === 'element' && (!task || c.tags.includes(task.id)) && matches(c));
+  const all = localStorage.getItem('sk.allCards') === '1';
+  const pool = S.board.cards.filter((c) => (all ? true : c.kind === 'element' && (!task || c.tags.includes(task.id))) && matches(c));
+  const bar = h(`<div class="taskbar"><span class="muted">${esc(t(all ? 'allCardsHint' : 'taskViewHint'))}</span>
+    <label class="check"><input type="checkbox" id="allCards" ${all ? 'checked' : ''}> ${esc(t('showAllCards'))}</label></div>`);
+  $('#allCards', bar).onchange = (e) => { localStorage.setItem('sk.allCards', e.target.checked ? '1' : '0'); render(); };
+  main.append(bar);
   const board = h(`<div class="board"></div>`);
-  for (const [st, key] of STATUS) {
-    const cards = pool.filter((c) => c.status === st).sort((a, b) => PRIOS.indexOf(b.priority) - PRIOS.indexOf(a.priority) || (a.due_date || '9').localeCompare(b.due_date || '9'));
-    const colEl = h(`<section class="column"><div class="col-head" style="cursor:default"><span class="bar"></span><h3>${esc(t(key))}</h3><span class="count">${cards.length}</span></div>
-      ${st === 'not_started' ? `<div class="col-type">${esc(t('taskViewHint'))}</div>` : '<div class="col-type">&nbsp;</div>'}<div class="cards"></div></section>`);
+  const flowTags = ['on_hold', 'testing', 'waiting_approval'].map(tagKey).filter(Boolean).map((x) => x.id);
+  for (const col of FLOW) {
+    if (col.tag && !tagKey(col.tag)) continue;
+    const cards = pool.filter((c) => flowOf(c) === col.key).sort((a, b) => PRIOS.indexOf(b.priority) - PRIOS.indexOf(a.priority) || (a.due_date || '9').localeCompare(b.due_date || '9'));
+    const colEl = h(`<section class="column"><div class="col-head" style="cursor:default"><span class="bar"></span><h3>${esc(t(col.label))}</h3><span class="count">${cards.length}</span></div><div class="cards"></div></section>`);
     const list = $('.cards', colEl);
     cards.forEach((c) => list.append(cardEl(c, { subsys: true })));
-    if (!pool.length && st === 'not_started') list.append(h(`<p class="muted" style="padding:6px">${esc(t('noTasks'))}</p>`));
+    if (!pool.length && col.key === 'not_started') list.append(h(`<p class="muted" style="padding:6px">${esc(t('noTasks'))}</p>`));
     wireDrop(list, async (id) => {
-      const patch = { status: st }; if (st === 'in_progress') patch.progress = Math.max(S.board.cards.find((c) => c.id === id).progress, 10);
+      const c = S.board.cards.find((x) => x.id === id);
+      const tags = c.tags.filter((x) => !flowTags.includes(x));
+      const patch = { tags };
+      if (col.tag) { tags.push(tagKey(col.tag).id); if (col.tag !== 'on_hold' || c.status === 'completed') patch.status = 'in_progress'; }
+      else patch.status = col.status;
+      if (patch.status === 'in_progress') patch.progress = Math.max(c.progress, 10);
+      if (patch.status === 'completed') patch.progress = 100;
       await api('PATCH', `/api/cards/${id}`, patch); await openBoard(S.board.id, true);
     });
     board.append(colEl);
