@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System-Kanban – Sign in</title>
+  <link rel="icon" href="/static/logo-plcm.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="login-body">
+  <form class="login-card" method="post" action="/login">
+    <img src="/static/logo-plcm.svg" alt="PLCM" width="56" height="51">
+    <h1>System-Kanban</h1>
+    <p>Enter the access token of this installation.<br><span class="muted">Zugangstoken dieser Installation eingeben.</span></p>
+    <input type="password" name="token" autocomplete="current-password" placeholder="Access token" required autofocus>
+    <p class="error" id="err" hidden>Invalid token · Ungültiges Token</p>
+    <button class="btn primary" type="submit">Sign in · Anmelden</button>
+  </form>
+  <script>if (location.search.includes('error')) document.getElementById('err').hidden = false;</script>
+</body>
+</html>

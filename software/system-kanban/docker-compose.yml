@@ -1,0 +1,27 @@
+# Start with:  python docker_up.py   (selects a free, rarely used port and writes it to .env)
+# or directly: docker compose up -d --build   (default: http://localhost:28780)
+services:
+  system-kanban:
+    build: .
+    image: system-kanban:latest
+    container_name: system-kanban
+    restart: unless-stopped
+    ports:
+      # host address and port; by default only reachable on this computer (127.0.0.1)
+      - "${SK_BIND:-127.0.0.1}:${SK_PORT:-28780}:8000"
+    environment:
+      # Optional shared access token. Leave empty if the tool runs behind a
+      # reverse proxy that already handles sign-in (e.g. company SSO).
+      SK_ACCESS_TOKEN: "${SK_ACCESS_TOKEN:-}"
+      SK_MAX_UPLOAD_MB: "50"
+      # Optional built-in assistant (OpenAI-compatible API). For Ollama on the same
+      # computer use http://host.docker.internal:11434/v1
+      SK_LLM_BASE_URL: "${SK_LLM_BASE_URL:-}"
+      SK_LLM_MODEL: "${SK_LLM_MODEL:-}"
+      SK_LLM_API_KEY: "${SK_LLM_API_KEY:-}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - kanban-data:/data
+volumes:
+  kanban-data:
