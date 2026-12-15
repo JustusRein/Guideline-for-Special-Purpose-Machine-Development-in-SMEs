@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System-Kanban</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" title="System-Kanban">
+      <img src="/static/icon.svg" alt="" width="26" height="26">
+      <span>System-Kanban</span>
+    </a>
+    <div class="board-picker" id="boardPicker">
+      <button class="picker-btn" id="boardPickerBtn" aria-haspopup="listbox"><span id="boardName">–</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <div class="menu" id="boardMenu" hidden></div>
+    </div>
+    <nav class="views" id="views" role="tablist">
+      <button data-view="system" class="active" data-i18n="viewSystem">System view</button>
+      <button data-view="tasks" data-i18n="viewTasks">Task view</button>
+      <button data-view="docs" data-i18n="viewDocs">Documentation</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="search"><svg width="15" height="15" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6"/></svg><input id="search" type="search" data-i18n-ph="search" placeholder="Search cards"></div>
+    <button class="icon-btn" id="userBtn" title="Your name"><span id="userInitials">?</span></button>
+    <button class="icon-btn" id="langBtn" title="Language">EN</button>
+    <div class="board-picker">
+      <button class="icon-btn" id="moreBtn" title="More"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+      <div class="menu right" id="moreMenu" hidden></div>
+    </div>
+  </header>
+
+  <div class="filterbar" id="filterbar" hidden>
+    <div class="chips" id="tagFilters"></div>
+    <select id="assigneeFilter"><option value="" data-i18n="allPeople">All people</option></select>
+    <label class="toggle"><input type="checkbox" id="hideRejected"> <span data-i18n="hideRejected">Hide rejected</span></label>
+    <button class="link" id="clearFilters" data-i18n="clearFilters">Clear filters</button>
+    <div class="spacer"></div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <main id="main"></main>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-inner" id="drawerInner"></div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="dialog-wrap" id="dialogWrap" hidden><div class="dialog" id="dialog"></div></div>
+  <div class="toasts" id="toasts"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

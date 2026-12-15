@@ -1,0 +1,718 @@
+"""System-Kanban: a task board whose columns are the subsystems of the system structure.
+
+Run with:  uvicorn app.main:app --host 0.0.0.0 --port 8000
+The interactive API documentation is served at /api/docs.
+"""
+import csv
+import hashlib
+import hmac
+import io
+import json
+import os
+import secrets
+import threading
+import urllib.parse
+import urllib.request
+import uuid
+from typing import List, Optional
+
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from . import db
+from .docs import board_to_markdown, board_to_html, board_to_context
+from .templates import EXAMPLE, TEXT, tag_rows
+
+VERSION = "0.1.0"
+ACCESS_TOKEN = os.environ.get("SK_ACCESS_TOKEN", "")
+MAX_UPLOAD_MB = int(os.environ.get("SK_MAX_UPLOAD_MB", "50"))
+STATIC = os.path.join(os.path.dirname(__file__), "static")
+
+app = FastAPI(
+    title="System-Kanban",
+    version=VERSION,
+    description="Open-source reference implementation of the System-Kanban method: "
+                "columns are subsystems, tags carry the status, cards carry the documentation.",
+    docs_url="/api/docs",
+    openapi_url="/api/openapi.json",
+)
+
+STATUSES = ("not_started", "in_progress", "completed")
+PRIORITIES = ("low", "medium", "high", "urgent")
+KINDS = ("overall", "submodule", "element")
+
+
+# --------------------------------------------------------------------------- auth
+def check_auth(request: Request):
+    """Optional shared access token (set SK_ACCESS_TOKEN). For SSO, run behind a reverse proxy."""
+    if not ACCESS_TOKEN:
+        return
+    supplied = request.cookies.get("sk_token", "")
+    auth = request.headers.get("authorization", "")
+    if auth.lower().startswith("bearer "):
+        supplied = auth[7:]
+    if not hmac.compare_digest(supplied.encode(), ACCESS_TOKEN.encode()):
+        raise HTTPException(401, "Missing or invalid access token")
+
+
+def actor(request: Request) -> str:
+    """Display name sent by the browser (X-User). Use a reverse proxy for real authentication."""
+    return urllib.parse.unquote(request.headers.get("x-user") or "").strip()[:80]
+
+
+# --------------------------------------------------------------------------- models
+class BoardIn(BaseModel):
+    name: str = Field(..., min_length=1, max_length=200)
+    description: str = ""
+    template: str = Field("guideline", description="guideline | empty | example")
+    subsystems: List[str] = Field(default_factory=list, description="Column names from the system structure")
+    language: str = Field("en", description="Language of default tags and template texts: en | de")
+
+
+class BoardPatch(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    doc_link: Optional[str] = None
+    archived: Optional[bool] = None
+
+
+class ColumnIn(BaseModel):
+    name: str = Field(..., min_length=1, max_length=200)
+    description: str = ""
+    create_submodule_card: bool = True
+
+
+class ColumnPatch(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+
+
+class ReorderIn(BaseModel):
+    ids: List[int]
+
+
+class CardIn(BaseModel):
+    column_id: int
+    title: str = Field(..., min_length=1, max_length=300)
+    kind: str = "element"
+    tags: List[int] = Field(default_factory=list)
+    status: str = "not_started"
+    priority: str = "medium"
+    summary: str = ""
+    position: Optional[int] = None
+
+
+class CardPatch(BaseModel):
+    title: Optional[str] = None
+    kind: Optional[str] = None
+    status: Optional[str] = None
+    priority: Optional[str] = None
+    progress: Optional[int] = Field(None, ge=0, le=100)
+    start_date: Optional[str] = None
+    due_date: Optional[str] = None
+    assignees: Optional[List[str]] = None
+    summary: Optional[str] = None
+    concept: Optional[str] = None
+    iterations: Optional[list] = None
+    versions: Optional[list] = None
+    checklist: Optional[list] = None
+    links: Optional[list] = None
+    doc_link: Optional[str] = None
+    tags: Optional[List[int]] = None
+
+
+class MoveIn(BaseModel):
+    column_id: int
+    position: int = Field(..., ge=0)
+
+
+class TagIn(BaseModel):
+    name: str = Field(..., min_length=1, max_length=80)
+    color: str = "#64748b"
+    description: str = ""
+
+
+class TagPatch(BaseModel):
+    name: Optional[str] = None
+    color: Optional[str] = None
+    description: Optional[str] = None
+
+
+class WebhookIn(BaseModel):
+    url: str = Field(..., pattern=r"^https?://")
+    secret: str = ""
+
+
+# --------------------------------------------------------------------------- helpers
+def one(con, sql, *args):
+    row = con.execute(sql, args).fetchone()
+    if row is None:
+        raise HTTPException(404, "Not found")
+    return row
+
+
+def log(con, board_id, card_id, action, detail, who):
+    con.execute("INSERT INTO activity(board_id, card_id, action, detail, actor, at) VALUES (?,?,?,?,?,?)",
+                (board_id, card_id, action, detail[:500], who, db.now()))
+    con.execute("UPDATE boards SET updated_at=? WHERE id=?", (db.now(), board_id))
+
+
+def fire_webhooks(board_id: int, event: str, payload: dict):
+    """Send the event to all active webhooks of the board (fire and forget)."""
+    con = db.get_con()
+    hooks = con.execute("SELECT url, secret FROM webhooks WHERE board_id=? AND active=1", (board_id,)).fetchall()
+    if not hooks:
+        return
+    body = json.dumps({"event": event, "board_id": board_id, "data": payload, "at": db.now()}).encode()
+
+    def send(url, secret):
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json",
+                                                               "X-SystemKanban-Event": event})
+        if secret:
+            req.add_header("X-SystemKanban-Signature",
+                           "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest())
+        try:
+            urllib.request.urlopen(req, timeout=5).read()
+        except Exception:
+            pass
+
+    for h in hooks:
+        threading.Thread(target=send, args=(h["url"], h["secret"]), daemon=True).start()
+
+
+def card_tags(con, card_id):
+    return [r[0] for r in con.execute("SELECT tag_id FROM card_tags WHERE card_id=?", (card_id,))]
+
+
+def card_dict(con, row):
+    c = db.row_to_card(row)
+    c["tags"] = card_tags(con, c["id"])
+    c["attachments"] = [dict(a) for a in con.execute(
+        "SELECT id, filename, mime, size, uploaded_by, uploaded_at FROM attachments WHERE card_id=? ORDER BY id", (c["id"],))]
+    return c
+
+
+def set_tags(con, board_id, card_id, tag_ids):
+    valid = {r[0] for r in con.execute("SELECT id FROM tags WHERE board_id=?", (board_id,))}
+    con.execute("DELETE FROM card_tags WHERE card_id=?", (card_id,))
+    for t in tag_ids:
+        if t in valid:
+            con.execute("INSERT OR IGNORE INTO card_tags(card_id, tag_id) VALUES (?,?)", (card_id, t))
+
+
+def renumber(con, column_id):
+    ids = [r[0] for r in con.execute("SELECT id FROM cards WHERE column_id=? ORDER BY position, id", (column_id,))]
+    for i, cid in enumerate(ids):
+        con.execute("UPDATE cards SET position=? WHERE id=?", (i, cid))
+    return ids
+
+
+def insert_card(con, board_id, column_id, data, tag_ids, position=None):
+    ts = db.now()
+    if position is None:
+        position = con.execute("SELECT COALESCE(MAX(position)+1,0) FROM cards WHERE column_id=?", (column_id,)).fetchone()[0]
+    cur = con.execute(
+        """INSERT INTO cards(board_id, column_id, title, kind, position, status, priority, progress, start_date, due_date,
+           assignees, summary, concept, iterations, versions, checklist, links, doc_link, created_at, updated_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (board_id, column_id, data["title"], data.get("kind", "element"), position,
+         data.get("status", "not_started"), data.get("priority", "medium"), int(data.get("progress", 0)),
+         data.get("start_date", ""), data.get("due_date", ""), json.dumps(data.get("assignees", [])),
+         data.get("summary", ""), data.get("concept", ""), json.dumps(data.get("iterations", [])),
+         json.dumps(data.get("versions", [])), json.dumps(data.get("checklist", [])),
+         json.dumps(data.get("links", [])), data.get("doc_link", ""), ts, ts))
+    cid = cur.lastrowid
+    set_tags(con, board_id, cid, tag_ids)
+    return cid
+
+
+def insert_column(con, board_id, name, is_overall=False, description=""):
+    pos = con.execute("SELECT COALESCE(MAX(position)+1,0) FROM columns WHERE board_id=?", (board_id,)).fetchone()[0]
+    return con.execute("INSERT INTO columns(board_id, name, description, position, is_overall) VALUES (?,?,?,?,?)",
+                       (board_id, name, description, pos, int(is_overall))).lastrowid
+
+
+def tag_ids_by_key(con, board_id):
+    return {r["key"]: r["id"] for r in con.execute("SELECT id, key FROM tags WHERE board_id=?", (board_id,)) if r["key"]}
+
+
+def build_board(con, body: BoardIn, who: str) -> int:
+    lang = body.language if body.language in TEXT else "en"
+    tx = TEXT[lang]
+    ts = db.now()
+    name, desc = body.name, body.description
+    if body.template == "example" and not desc:
+        desc = EXAMPLE["description"]
+    bid = con.execute("INSERT INTO boards(name, description, created_at, updated_at) VALUES (?,?,?,?)",
+                      (name, desc, ts, ts)).lastrowid
+    for t in tag_rows(lang):
+        con.execute("INSERT INTO tags(board_id, key, name, color, description, position) VALUES (?,?,?,?,?,?)",
+                    (bid, t["key"], t["name"], t["color"], t["description"], t["position"]))
+    keys = tag_ids_by_key(con, bid)
+    if body.template == "example":
+        for col_name, overall, cards in EXAMPLE["columns"]:
+            col = insert_column(con, bid, col_name, overall)
+            for c in cards:
+                insert_card(con, bid, col, c, [keys[k] for k in c.get("tags", []) if k in keys])
+    elif body.template == "guideline":
+        col = insert_column(con, bid, name, True)
+        insert_card(con, bid, col, {"title": name, "kind": "overall", "summary": tx["overall_summary"],
+                                    "concept": tx["concept_hint"]},
+                    [keys["submodule"], keys["complete_assembly"]])
+        subs = [s.strip() for s in body.subsystems if s.strip()] or [f"{tx['submodule']} 1", f"{tx['submodule']} 2"]
+        for i, s in enumerate(subs):
+            c = insert_column(con, bid, s)
+            insert_card(con, bid, c, {"title": s, "kind": "submodule", "summary": tx["submodule_summary"]},
+                        [keys["submodule"]])
+            if i == 0:
+                insert_card(con, bid, c, {"title": tx["element"], "concept": tx["concept_hint"],
+                                          "iterations": [{"date": ts[:10], "author": who, "text": tx["iteration_hint"]}],
+                                          "versions": [{"version": "1.0", "date": "", "text": tx["version_hint"]}]},
+                            [keys["task"]])
+    else:
+        insert_column(con, bid, name, True)
+        for s in body.subsystems:
+            if s.strip():
+                insert_column(con, bid, s.strip())
+    log(con, bid, None, "board.created", name, who)
+    return bid
+
+
+def full_board(con, board_id):
+    b = dict(one(con, "SELECT * FROM boards WHERE id=?", board_id))
+    b["columns"] = [dict(r) for r in con.execute("SELECT * FROM columns WHERE board_id=? ORDER BY position, id", (board_id,))]
+    b["tags"] = [dict(r) for r in con.execute("SELECT * FROM tags WHERE board_id=? ORDER BY position, id", (board_id,))]
+    b["cards"] = [card_dict(con, r) for r in con.execute(
+        "SELECT * FROM cards WHERE board_id=? ORDER BY column_id, position, id", (board_id,))]
+    return b
+
+
+# --------------------------------------------------------------------------- pages
+@app.get("/", include_in_schema=False)
+def index(request: Request):
+    if ACCESS_TOKEN and not hmac.compare_digest(request.cookies.get("sk_token", "").encode(), ACCESS_TOKEN.encode()):
+        return RedirectResponse("/login")
+    return FileResponse(os.path.join(STATIC, "index.html"))
+
+
+@app.get("/login", include_in_schema=False)
+def login_page():
+    return FileResponse(os.path.join(STATIC, "login.html"))
+
+
+@app.post("/login", include_in_schema=False)
+def login(token: str = Form(...)):
+    if not ACCESS_TOKEN or not hmac.compare_digest(token.encode(), ACCESS_TOKEN.encode()):
+        return RedirectResponse("/login?error=1", status_code=303)
+    r = RedirectResponse("/", status_code=303)
+    r.set_cookie("sk_token", token, httponly=True, samesite="lax", max_age=60 * 60 * 24 * 30)
+    return r
+
+
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+@app.get("/api/health", tags=["meta"])
+def health():
+    return {"status": "ok", "version": VERSION, "auth": bool(ACCESS_TOKEN)}
+
+
+# --------------------------------------------------------------------------- boards
+@app.get("/api/boards", tags=["boards"], dependencies=[Depends(check_auth)])
+def list_boards(include_archived: bool = False):
+    con = db.get_con()
+    rows = con.execute(
+        """SELECT b.*, (SELECT COUNT(*) FROM cards c WHERE c.board_id=b.id) AS card_count,
+                  (SELECT COUNT(*) FROM columns c WHERE c.board_id=b.id) AS column_count
+           FROM boards b WHERE (? OR archived=0) ORDER BY updated_at DESC""", (int(include_archived),))
+    return [dict(r) for r in rows]
+
+
+@app.post("/api/boards", tags=["boards"], status_code=201, dependencies=[Depends(check_auth)])
+def create_board(body: BoardIn, request: Request):
+    with db.tx() as con:
+        bid = build_board(con, body, actor(request))
+        b = full_board(con, bid)
+    fire_webhooks(bid, "board.created", {"id": bid, "name": body.name})
+    return b
+
+
+@app.get("/api/boards/{board_id}", tags=["boards"], dependencies=[Depends(check_auth)])
+def get_board(board_id: int):
+    return full_board(db.get_con(), board_id)
+
+
+@app.patch("/api/boards/{board_id}", tags=["boards"], dependencies=[Depends(check_auth)])
+def patch_board(board_id: int, body: BoardPatch, request: Request):
+    with db.tx() as con:
+        one(con, "SELECT id FROM boards WHERE id=?", board_id)
+        for k, v in body.model_dump(exclude_none=True).items():
+            con.execute(f"UPDATE boards SET {k}=? WHERE id=?", (int(v) if isinstance(v, bool) else v, board_id))
+        log(con, board_id, None, "board.updated", ", ".join(body.model_dump(exclude_none=True)), actor(request))
+        return dict(one(con, "SELECT * FROM boards WHERE id=?", board_id))
+
+
+@app.delete("/api/boards/{board_id}", tags=["boards"], status_code=204, dependencies=[Depends(check_auth)])
+def delete_board(board_id: int):
+    with db.tx() as con:
+        one(con, "SELECT id FROM boards WHERE id=?", board_id)
+        for a in con.execute("SELECT a.stored_name FROM attachments a JOIN cards c ON c.id=a.card_id WHERE c.board_id=?",
+                             (board_id,)).fetchall():
+            _remove_file(a[0])
+        con.execute("DELETE FROM boards WHERE id=?", (board_id,))
+    return Response(status_code=204)
+
+
+# --------------------------------------------------------------------------- columns
+@app.post("/api/boards/{board_id}/columns", tags=["columns"], status_code=201, dependencies=[Depends(check_auth)])
+def create_column(board_id: int, body: ColumnIn, request: Request):
+    with db.tx() as con:
+        one(con, "SELECT id FROM boards WHERE id=?", board_id)
+        cid = insert_column(con, board_id, body.name, False, body.description)
+        if body.create_submodule_card:
+            keys = tag_ids_by_key(con, board_id)
+            insert_card(con, board_id, cid, {"title": body.name, "kind": "submodule", "summary": body.description},
+                        [keys["submodule"]] if "submodule" in keys else [])
+        log(con, board_id, None, "column.created", body.name, actor(request))
+        col = dict(one(con, "SELECT * FROM columns WHERE id=?", cid))
+    fire_webhooks(board_id, "column.created", col)
+    return col
+
+
+@app.patch("/api/columns/{column_id}", tags=["columns"], dependencies=[Depends(check_auth)])
+def patch_column(column_id: int, body: ColumnPatch, request: Request):
+    with db.tx() as con:
+        col = one(con, "SELECT * FROM columns WHERE id=?", column_id)
+        data = body.model_dump(exclude_none=True)
+        for k, v in data.items():
+            con.execute(f"UPDATE columns SET {k}=? WHERE id=?", (v, column_id))
+        if "name" in data:  # keep the submodule card in step with the column name (guideline E.4)
+            con.execute("UPDATE cards SET title=?, updated_at=? WHERE column_id=? AND kind IN ('submodule','overall') AND title=?",
+                        (data["name"], db.now(), column_id, col["name"]))
+        log(con, col["board_id"], None, "column.updated", data.get("name", col["name"]), actor(request))
+        return dict(one(con, "SELECT * FROM columns WHERE id=?", column_id))
+
+
+@app.delete("/api/columns/{column_id}", tags=["columns"], status_code=204, dependencies=[Depends(check_auth)])
+def delete_column(column_id: int, request: Request):
+    with db.tx() as con:
+        col = one(con, "SELECT * FROM columns WHERE id=?", column_id)
+        if col["is_overall"]:
+            raise HTTPException(400, "The column of the overall system cannot be deleted")
+        for a in con.execute("SELECT a.stored_name FROM attachments a JOIN cards c ON c.id=a.card_id WHERE c.column_id=?",
+                             (column_id,)).fetchall():
+            _remove_file(a[0])
+        con.execute("DELETE FROM columns WHERE id=?", (column_id,))
+        log(con, col["board_id"], None, "column.deleted", col["name"], actor(request))
+    fire_webhooks(col["board_id"], "column.deleted", {"id": column_id})
+    return Response(status_code=204)
+
+
+@app.post("/api/boards/{board_id}/columns/reorder", tags=["columns"], dependencies=[Depends(check_auth)])
+def reorder_columns(board_id: int, body: ReorderIn, request: Request):
+    with db.tx() as con:
+        cols = {r["id"]: r for r in con.execute("SELECT * FROM columns WHERE board_id=?", (board_id,))}
+        if set(body.ids) != set(cols):
+            raise HTTPException(400, "ids must list every column of the board exactly once")
+        overall = [i for i in body.ids if cols[i]["is_overall"]]
+        ids = overall + [i for i in body.ids if not cols[i]["is_overall"]]  # overall system stays leftmost
+        for pos, cid in enumerate(ids):
+            con.execute("UPDATE columns SET position=? WHERE id=?", (pos, cid))
+        log(con, board_id, None, "column.reordered", "", actor(request))
+    return {"ids": ids}
+
+
+# --------------------------------------------------------------------------- cards
+@app.post("/api/boards/{board_id}/cards", tags=["cards"], status_code=201, dependencies=[Depends(check_auth)])
+def create_card(board_id: int, body: CardIn, request: Request):
+    _validate(body.kind, body.status, body.priority)
+    with db.tx() as con:
+        col = one(con, "SELECT * FROM columns WHERE id=? AND board_id=?", body.column_id, board_id)
+        data = body.model_dump()
+        cid = insert_card(con, board_id, col["id"], data, body.tags)
+        if body.position is not None:
+            _move(con, cid, col["id"], body.position)
+        log(con, board_id, cid, "card.created", body.title, actor(request))
+        card = card_dict(con, one(con, "SELECT * FROM cards WHERE id=?", cid))
+    fire_webhooks(board_id, "card.created", card)
+    return card
+
+
+@app.get("/api/cards/{card_id}", tags=["cards"], dependencies=[Depends(check_auth)])
+def get_card(card_id: int):
+    con = db.get_con()
+    return card_dict(con, one(con, "SELECT * FROM cards WHERE id=?", card_id))
+
+
+@app.patch("/api/cards/{card_id}", tags=["cards"], dependencies=[Depends(check_auth)])
+def patch_card(card_id: int, body: CardPatch, request: Request):
+    data = body.model_dump(exclude_none=True)
+    _validate(data.get("kind"), data.get("status"), data.get("priority"))
+    with db.tx() as con:
+        old = one(con, "SELECT * FROM cards WHERE id=?", card_id)
+        tags = data.pop("tags", None)
+        for k, v in data.items():
+            if k in db.JSON_FIELDS:
+                v = json.dumps(v)
+            con.execute(f"UPDATE cards SET {k}=? WHERE id=?", (v, card_id))
+        if data.get("status") == "completed" and "progress" not in data:
+            con.execute("UPDATE cards SET progress=100 WHERE id=?", (card_id,))
+        if tags is not None:
+            set_tags(con, old["board_id"], card_id, tags)
+        con.execute("UPDATE cards SET updated_at=? WHERE id=?", (db.now(), card_id))
+        changed = list(data) + (["tags"] if tags is not None else [])
+        log(con, old["board_id"], card_id, "card.updated", ", ".join(changed), actor(request))
+        card = card_dict(con, one(con, "SELECT * FROM cards WHERE id=?", card_id))
+    fire_webhooks(old["board_id"], "card.updated", card)
+    return card
+
+
+def _move(con, card_id, column_id, position):
+    card = one(con, "SELECT * FROM cards WHERE id=?", card_id)
+    con.execute("UPDATE cards SET column_id=?, position=-1 WHERE id=?", (column_id, card_id))
+    if card["column_id"] != column_id:
+        renumber(con, card["column_id"])
+    ids = [i for i in renumber(con, column_id) if i != card_id]
+    ids.insert(min(position, len(ids)), card_id)
+    # the submodule card (and the overall-system card) always stays at the top of its column (guideline E.4)
+    heads = {r[0] for r in con.execute("SELECT id FROM cards WHERE column_id=? AND kind IN ('overall','submodule')", (column_id,))}
+    ids = [i for i in ids if i in heads] + [i for i in ids if i not in heads]
+    for pos, cid in enumerate(ids):
+        con.execute("UPDATE cards SET position=? WHERE id=?", (pos, cid))
+
+
+@app.post("/api/cards/{card_id}/move", tags=["cards"], dependencies=[Depends(check_auth)])
+def move_card(card_id: int, body: MoveIn, request: Request):
+    with db.tx() as con:
+        card = one(con, "SELECT * FROM cards WHERE id=?", card_id)
+        col = one(con, "SELECT * FROM columns WHERE id=? AND board_id=?", body.column_id, card["board_id"])
+        _move(con, card_id, col["id"], body.position)
+        con.execute("UPDATE cards SET updated_at=? WHERE id=?", (db.now(), card_id))
+        log(con, card["board_id"], card_id, "card.moved", f"{card['title']} → {col['name']}", actor(request))
+        out = card_dict(con, one(con, "SELECT * FROM cards WHERE id=?", card_id))
+    fire_webhooks(card["board_id"], "card.moved", out)
+    return out
+
+
+@app.delete("/api/cards/{card_id}", tags=["cards"], status_code=204, dependencies=[Depends(check_auth)])
+def delete_card(card_id: int, request: Request):
+    with db.tx() as con:
+        card = one(con, "SELECT * FROM cards WHERE id=?", card_id)
+        for a in con.execute("SELECT stored_name FROM attachments WHERE card_id=?", (card_id,)).fetchall():
+            _remove_file(a[0])
+        con.execute("DELETE FROM cards WHERE id=?", (card_id,))
+        renumber(con, card["column_id"])
+        log(con, card["board_id"], None, "card.deleted", card["title"], actor(request))
+    fire_webhooks(card["board_id"], "card.deleted", {"id": card_id})
+    return Response(status_code=204)
+
+
+def _validate(kind, status, priority):
+    if kind is not None and kind not in KINDS:
+        raise HTTPException(422, f"kind must be one of {KINDS}")
+    if status is not None and status not in STATUSES:
+        raise HTTPException(422, f"status must be one of {STATUSES}")
+    if priority is not None and priority not in PRIORITIES:
+        raise HTTPException(422, f"priority must be one of {PRIORITIES}")
+
+
+# --------------------------------------------------------------------------- attachments
+def _remove_file(stored):
+    try:
+        os.remove(os.path.join(db.UPLOAD_DIR, stored))
+    except OSError:
+        pass
+
+
+@app.post("/api/cards/{card_id}/attachments", tags=["attachments"], status_code=201, dependencies=[Depends(check_auth)])
+async def upload(card_id: int, request: Request, file: UploadFile = File(...)):
+    con = db.get_con()
+    card = one(con, "SELECT * FROM cards WHERE id=?", card_id)
+    data = await file.read()
+    if len(data) > MAX_UPLOAD_MB * 1024 * 1024:
+        raise HTTPException(413, f"File larger than {MAX_UPLOAD_MB} MB")
+    stored = uuid.uuid4().hex
+    os.makedirs(db.UPLOAD_DIR, exist_ok=True)
+    with open(os.path.join(db.UPLOAD_DIR, stored), "wb") as f:
+        f.write(data)
+    name = os.path.basename(file.filename or "file")[:200]
+    with db.tx() as con:
+        aid = con.execute("INSERT INTO attachments(card_id, filename, stored_name, mime, size, uploaded_by, uploaded_at) VALUES (?,?,?,?,?,?,?)",
+                          (card_id, name, stored, file.content_type or "application/octet-stream", len(data),
+                           actor(request), db.now())).lastrowid
+        log(con, card["board_id"], card_id, "attachment.added", name, actor(request))
+        out = dict(con.execute("SELECT id, filename, mime, size, uploaded_by, uploaded_at FROM attachments WHERE id=?", (aid,)).fetchone())
+    fire_webhooks(card["board_id"], "attachment.added", {"card_id": card_id, **out})
+    return out
+
+
+@app.get("/api/attachments/{att_id}", tags=["attachments"], dependencies=[Depends(check_auth)])
+def download(att_id: int, inline: bool = False):
+    a = one(db.get_con(), "SELECT * FROM attachments WHERE id=?", att_id)
+    path = os.path.join(db.UPLOAD_DIR, a["stored_name"])
+    if not os.path.exists(path):
+        raise HTTPException(404, "File missing")
+    disp = "inline" if inline and a["mime"].startswith("image/") else "attachment"
+    return FileResponse(path, media_type=a["mime"], filename=a["filename"], content_disposition_type=disp)
+
+
+@app.delete("/api/attachments/{att_id}", tags=["attachments"], status_code=204, dependencies=[Depends(check_auth)])
+def delete_attachment(att_id: int, request: Request):
+    with db.tx() as con:
+        a = one(con, "SELECT a.*, c.board_id FROM attachments a JOIN cards c ON c.id=a.card_id WHERE a.id=?", att_id)
+        con.execute("DELETE FROM attachments WHERE id=?", (att_id,))
+        log(con, a["board_id"], a["card_id"], "attachment.deleted", a["filename"], actor(request))
+    _remove_file(a["stored_name"])
+    return Response(status_code=204)
+
+
+# --------------------------------------------------------------------------- tags
+@app.post("/api/boards/{board_id}/tags", tags=["tags"], status_code=201, dependencies=[Depends(check_auth)])
+def create_tag(board_id: int, body: TagIn, request: Request):
+    with db.tx() as con:
+        one(con, "SELECT id FROM boards WHERE id=?", board_id)
+        pos = con.execute("SELECT COALESCE(MAX(position)+1,0) FROM tags WHERE board_id=?", (board_id,)).fetchone()[0]
+        tid = con.execute("INSERT INTO tags(board_id, name, color, description, position) VALUES (?,?,?,?,?)",
+                          (board_id, body.name, body.color, body.description, pos)).lastrowid
+        log(con, board_id, None, "tag.created", body.name, actor(request))
+        return dict(one(con, "SELECT * FROM tags WHERE id=?", tid))
+
+
+@app.patch("/api/tags/{tag_id}", tags=["tags"], dependencies=[Depends(check_auth)])
+def patch_tag(tag_id: int, body: TagPatch):
+    with db.tx() as con:
+        one(con, "SELECT id FROM tags WHERE id=?", tag_id)
+        for k, v in body.model_dump(exclude_none=True).items():
+            con.execute(f"UPDATE tags SET {k}=? WHERE id=?", (v, tag_id))
+        return dict(one(con, "SELECT * FROM tags WHERE id=?", tag_id))
+
+
+@app.delete("/api/tags/{tag_id}", tags=["tags"], status_code=204, dependencies=[Depends(check_auth)])
+def delete_tag(tag_id: int):
+    with db.tx() as con:
+        one(con, "SELECT id FROM tags WHERE id=?", tag_id)
+        con.execute("DELETE FROM tags WHERE id=?", (tag_id,))
+    return Response(status_code=204)
+
+
+# --------------------------------------------------------------------------- activity & webhooks
+@app.get("/api/boards/{board_id}/activity", tags=["activity"], dependencies=[Depends(check_auth)])
+def activity(board_id: int, card_id: Optional[int] = None, limit: int = 100):
+    con = db.get_con()
+    if card_id:
+        rows = con.execute("SELECT * FROM activity WHERE board_id=? AND card_id=? ORDER BY id DESC LIMIT ?",
+                           (board_id, card_id, min(limit, 1000)))
+    else:
+        rows = con.execute("SELECT * FROM activity WHERE board_id=? ORDER BY id DESC LIMIT ?", (board_id, min(limit, 1000)))
+    return [dict(r) for r in rows]
+
+
+@app.get("/api/boards/{board_id}/webhooks", tags=["integration"], dependencies=[Depends(check_auth)])
+def list_webhooks(board_id: int):
+    return [{**dict(r), "secret": "•••" if r["secret"] else ""} for r in
+            db.get_con().execute("SELECT * FROM webhooks WHERE board_id=?", (board_id,))]
+
+
+@app.post("/api/boards/{board_id}/webhooks", tags=["integration"], status_code=201, dependencies=[Depends(check_auth)])
+def add_webhook(board_id: int, body: WebhookIn):
+    with db.tx() as con:
+        one(con, "SELECT id FROM boards WHERE id=?", board_id)
+        wid = con.execute("INSERT INTO webhooks(board_id, url, secret, created_at) VALUES (?,?,?,?)",
+                          (board_id, body.url, body.secret, db.now())).lastrowid
+        return {"id": wid, "url": body.url}
+
+
+@app.delete("/api/webhooks/{hook_id}", tags=["integration"], status_code=204, dependencies=[Depends(check_auth)])
+def delete_webhook(hook_id: int):
+    with db.tx() as con:
+        con.execute("DELETE FROM webhooks WHERE id=?", (hook_id,))
+    return Response(status_code=204)
+
+
+# --------------------------------------------------------------------------- export / import
+@app.get("/api/boards/{board_id}/export.json", tags=["export"], dependencies=[Depends(check_auth)])
+def export_json(board_id: int):
+    b = full_board(db.get_con(), board_id)
+    tagname = {t["id"]: t["name"] for t in b["tags"]}
+    colname = {c["id"]: c["name"] for c in b["columns"]}
+    out = {
+        "format": "system-kanban", "version": 1, "exported_at": db.now(),
+        "board": {k: b[k] for k in ("name", "description", "doc_link")},
+        "tags": [{k: t[k] for k in ("key", "name", "color", "description")} for t in b["tags"]],
+        "columns": [{"name": c["name"], "description": c["description"], "is_overall": bool(c["is_overall"]),
+                     "cards": [{**{k: card[k] for k in ("title", "kind", "status", "priority", "progress", "start_date",
+                                                       "due_date", "assignees", "summary", "concept", "iterations",
+                                                       "versions", "checklist", "links", "doc_link")},
+                                "tags": [tagname[t] for t in card["tags"]],
+                                "attachments": [a["filename"] for a in card["attachments"]]}
+                               for card in b["cards"] if colname.get(card["column_id"]) is not None and card["column_id"] == c["id"]]}
+                    for c in b["columns"]],
+    }
+    return JSONResponse(out, headers={"Content-Disposition": f'attachment; filename="{_slug(b["name"])}.json"'})
+
+
+@app.post("/api/import", tags=["export"], status_code=201, dependencies=[Depends(check_auth)])
+def import_json(data: dict, request: Request):
+    if data.get("format") != "system-kanban":
+        raise HTTPException(422, "Not a System-Kanban export")
+    with db.tx() as con:
+        ts = db.now()
+        b = data.get("board", {})
+        bid = con.execute("INSERT INTO boards(name, description, doc_link, created_at, updated_at) VALUES (?,?,?,?,?)",
+                          (b.get("name", "Imported board"), b.get("description", ""), b.get("doc_link", ""), ts, ts)).lastrowid
+        by_name = {}
+        for pos, t in enumerate(data.get("tags", [])):
+            by_name[t["name"]] = con.execute(
+                "INSERT INTO tags(board_id, key, name, color, description, position) VALUES (?,?,?,?,?,?)",
+                (bid, t.get("key", ""), t["name"], t.get("color", "#64748b"), t.get("description", ""), pos)).lastrowid
+        for c in data.get("columns", []):
+            cid = insert_column(con, bid, c["name"], c.get("is_overall", False), c.get("description", ""))
+            for card in c.get("cards", []):
+                _validate(card.get("kind"), card.get("status"), card.get("priority"))
+                insert_card(con, bid, cid, card, [by_name[n] for n in card.get("tags", []) if n in by_name])
+        log(con, bid, None, "board.imported", b.get("name", ""), actor(request))
+        return full_board(con, bid)
+
+
+@app.get("/api/boards/{board_id}/export.csv", tags=["export"], dependencies=[Depends(check_auth)])
+def export_csv(board_id: int):
+    b = full_board(db.get_con(), board_id)
+    tagname = {t["id"]: t["name"] for t in b["tags"]}
+    colname = {c["id"]: c["name"] for c in b["columns"]}
+    buf = io.StringIO()
+    wr = csv.writer(buf, delimiter=";")
+    wr.writerow(["id", "subsystem", "title", "kind", "status", "priority", "progress", "tags", "assignees",
+                 "start_date", "due_date", "summary", "concept", "final_version", "checklist_done", "checklist_total"])
+    for c in b["cards"]:
+        v = c["versions"][-1]["text"] if c["versions"] else ""
+        wr.writerow([c["id"], colname[c["column_id"]], c["title"], c["kind"], c["status"], c["priority"], c["progress"],
+                     ", ".join(tagname[t] for t in c["tags"]), ", ".join(c["assignees"]), c["start_date"], c["due_date"],
+                     c["summary"], c["concept"], v, sum(1 for i in c["checklist"] if i.get("done")), len(c["checklist"])])
+    return Response("﻿" + buf.getvalue(), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{_slug(b["name"])}.csv"'})
+
+
+@app.get("/api/boards/{board_id}/documentation.md", tags=["export"], dependencies=[Depends(check_auth)])
+def export_md(board_id: int, download: bool = True):
+    b = full_board(db.get_con(), board_id)
+    headers = {"Content-Disposition": f'attachment; filename="{_slug(b["name"])}-documentation.md"'} if download else {}
+    return PlainTextResponse(board_to_markdown(b), media_type="text/markdown; charset=utf-8", headers=headers)
+
+
+@app.get("/api/boards/{board_id}/documentation.html", tags=["export"], dependencies=[Depends(check_auth)])
+def export_html(board_id: int):
+    return HTMLResponse(board_to_html(full_board(db.get_con(), board_id)))
+
+
+@app.get("/api/boards/{board_id}/context.md", tags=["integration"], dependencies=[Depends(check_auth)])
+def ai_context(board_id: int, include_completed: bool = True):
+    """Compact, machine-readable project context, e.g. for an AI assistant (retrieval-augmented generation)."""
+    b = full_board(db.get_con(), board_id)
+    acts = activity(board_id, limit=30)
+    return PlainTextResponse(board_to_context(b, acts, include_completed), media_type="text/markdown; charset=utf-8")
+
+
+def _slug(s):
+    return "".join(ch if ch.isalnum() else "-" for ch in s.lower()).strip("-")[:60] or "board"

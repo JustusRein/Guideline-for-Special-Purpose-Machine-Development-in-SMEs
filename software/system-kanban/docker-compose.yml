@@ -1,0 +1,16 @@
+services:
+  system-kanban:
+    build: .
+    image: system-kanban:latest
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # Optional shared access token. Leave empty if the tool runs behind a
+      # reverse proxy that already handles sign-in (e.g. company SSO).
+      SK_ACCESS_TOKEN: ""
+      SK_MAX_UPLOAD_MB: "50"
+    volumes:
+      - kanban-data:/data
+volumes:
+  kanban-data:

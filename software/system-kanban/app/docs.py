@@ -1,0 +1,146 @@
+"""Documentation exports.
+
+The documentation follows the "linked text document" of the guideline:
+the submodules (columns) are the main chapters, the cards are the sub-chapters,
+and every card is documented as Concept → Iterations → Released version.
+"""
+import html
+import re
+
+STATUS = {"not_started": "Not started", "in_progress": "In progress", "completed": "Completed"}
+
+
+def _ordered(board):
+    tagname = {t["id"]: t["name"] for t in board["tags"]}
+    rejected = {t["id"] for t in board["tags"] if t.get("key") == "rejected"}
+    for col in board["columns"]:
+        cards = [c for c in board["cards"] if c["column_id"] == col["id"]]
+        cards.sort(key=lambda c: (c["kind"] not in ("overall", "submodule"), bool(set(c["tags"]) & rejected), c["position"]))
+        yield col, cards, tagname
+
+
+def board_to_markdown(board: dict) -> str:
+    out = [f"# {board['name']}", ""]
+    if board.get("description"):
+        out += [board["description"], ""]
+    for ci, (col, cards, tagname) in enumerate(_ordered(board), 1):
+        out += [f"## {ci} {col['name']}", ""]
+        if col.get("description"):
+            out += [col["description"], ""]
+        si = 0
+        for c in cards:
+            head = c["kind"] in ("overall", "submodule") and c["title"] == col["name"]
+            if not head:
+                si += 1
+                out += [f"### {ci}.{si} {c['title']}", ""]
+            meta = [] if head else [f"Status: {STATUS.get(c['status'], c['status'])}", f"Priority: {c['priority']}"]
+            if c["tags"] and not head:
+                meta.append("Tags: " + ", ".join(tagname[t] for t in c["tags"]))
+            if c["assignees"]:
+                meta.append("Responsible: " + ", ".join(c["assignees"]))
+            if c["due_date"]:
+                meta.append(f"Due: {c['due_date']}")
+            if meta:
+                out += ["*" + " · ".join(meta) + "*", ""]
+            if c["summary"]:
+                out += [c["summary"], ""]
+            if c["concept"]:
+                out += ["**Concept**", "", c["concept"], ""]
+            if c["iterations"]:
+                out += ["**Iterations**", ""]
+                for it in c["iterations"]:
+                    who = f" ({it.get('author')})" if it.get("author") else ""
+                    out.append(f"- {it.get('date', '')}{who}: {it.get('text', '')}")
+                out.append("")
+            for v in c["versions"]:
+                out += [f"**Version {v.get('version', '')}**" + (f" ({v['date']})" if v.get("date") else ""), "", v.get("text", ""), ""]
+            if c["checklist"]:
+                out += [f"- [{'x' if i.get('done') else ' '}] {i.get('text', '')}" for i in c["checklist"]] + [""]
+            if c["attachments"] or c["links"] or c["doc_link"]:
+                refs = [f"- Attachment: {a['filename']}" for a in c["attachments"]]
+                refs += [f"- [{l.get('label') or l.get('url')}]({l.get('url')})" for l in c["links"]]
+                if c["doc_link"]:
+                    refs.append(f"- [Documentation]({c['doc_link']})")
+                out += refs + [""]
+    return "\n".join(out).rstrip() + "\n"
+
+
+def md_to_html(md: str) -> str:
+    """Tiny Markdown renderer for the export (headings, emphasis, lists, links, check boxes)."""
+    lines, out, in_list = md.split("\n"), [], False
+    for ln in lines:
+        e = html.escape(ln)
+        e = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", e)
+        e = re.sub(r"(?<!\*)\*(?!\s)(.+?)\*", r"<em>\1</em>", e)
+        e = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', e)
+        m = re.match(r"^(#{1,6}) (.*)", ln)
+        is_item = ln.startswith("- ")
+        if in_list and not is_item:
+            out.append("</ul>")
+            in_list = False
+        if m:
+            n = len(m.group(1))
+            out.append(f"<h{n}>{e[n + 1:]}</h{n}>")
+        elif is_item:
+            if not in_list:
+                out.append("<ul>")
+                in_list = True
+            item = e[2:].replace("[x]", "☑", 1).replace("[ ]", "☐", 1)
+            out.append(f"<li>{item}</li>")
+        elif ln.strip():
+            out.append(f"<p>{e}</p>")
+    if in_list:
+        out.append("</ul>")
+    return "\n".join(out)
+
+
+def board_to_html(board: dict) -> str:
+    body = md_to_html(board_to_markdown(board))
+    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>{html.escape(board['name'])} – Documentation</title>
+<style>
+body{{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:820px;margin:40px auto;padding:0 24px;color:#1f2937;line-height:1.55}}
+h1{{font-size:28px;border-bottom:2px solid #0f766e;padding-bottom:8px}} h2{{margin-top:36px;color:#0f766e;page-break-after:avoid}}
+h3{{margin-top:24px;page-break-after:avoid}} em{{color:#6b7280;font-style:normal;font-size:14px}} a{{color:#0f766e}}
+ul{{padding-left:22px}} @media print{{body{{margin:0}} a{{color:inherit}}}}
+</style></head><body>{body}</body></html>"""
+
+
+def board_to_context(board: dict, activity: list, include_completed: bool = True) -> str:
+    """Compact project context for AI assistants: structure, open work, decisions."""
+    tagname = {t["id"]: t["name"] for t in board["tags"]}
+    lines = [f"# Project context: {board['name']}", ""]
+    if board.get("description"):
+        lines += [board["description"], ""]
+    lines += ["System structure (columns = subsystems, cards = elements):", ""]
+    for col, cards, _ in _ordered(board):
+        lines.append(f"## Subsystem: {col['name']}")
+        for c in cards:
+            if not include_completed and c["status"] == "completed" and c["kind"] == "element":
+                continue
+            tags = ", ".join(tagname[t] for t in c["tags"])
+            open_items = [i["text"] for i in c["checklist"] if not i.get("done")]
+            parts = [f"- [{c['kind']}] {c['title']} | status={c['status']} | priority={c['priority']} | progress={c['progress']}%"]
+            if tags:
+                parts.append(f"tags={tags}")
+            if c["assignees"]:
+                parts.append("responsible=" + ", ".join(c["assignees"]))
+            if c["due_date"]:
+                parts.append(f"due={c['due_date']}")
+            lines.append(" | ".join(parts))
+            for label, text in (("summary", c["summary"]), ("concept", c["concept"])):
+                if text:
+                    lines.append(f"  - {label}: {text}")
+            if c["iterations"]:
+                last = c["iterations"][-1]
+                lines.append(f"  - latest iteration ({last.get('date', '')}): {last.get('text', '')}")
+            if c["versions"]:
+                v = c["versions"][-1]
+                lines.append(f"  - released version {v.get('version', '')}: {v.get('text', '')}")
+            if open_items:
+                lines.append("  - open checklist items: " + "; ".join(open_items))
+        lines.append("")
+    if activity:
+        lines += ["Recent changes:", ""]
+        lines += [f"- {a['at']} {a['actor'] or 'someone'}: {a['action']} {a['detail']}" for a in activity]
+    return "\n".join(lines).rstrip() + "\n"
