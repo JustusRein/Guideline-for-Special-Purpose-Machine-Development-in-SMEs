@@ -37,6 +37,15 @@ rarely used localhost port (from 28780 on), starts the container, and opens the 
 AI tools can be connected through the project context, a built-in assistant, and an MCP server; see the
 [software README](software/system-kanban/README.md).
 
+## Example: enclosure of a 3D printer test cell
+
+The software contains a complete example of a System-Kanban for one system: the enclosure of an additive manufacturing
+(3D printer) test cell with its subsystems, cards, task definition, and requirements list. It is created on the first start and is
+also available as backups in English and German. Screenshots and a description are in
+[`software/system-kanban/examples`](software/system-kanban/examples).
+
+![System-Kanban of the example project](software/system-kanban/examples/example-system-view.png)
+
 ## Citation
 
 If you use the guideline or System-Kanban, please cite the associated article (reference will be added after publication).
