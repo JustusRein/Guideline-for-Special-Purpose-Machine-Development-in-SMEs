@@ -15,66 +15,118 @@ network at no cost, and can be integrated into other systems through a REST API,
 
 ## Features
 
-| Guideline (chapter E) | In System-Kanban |
+| Guideline | In System-Kanban |
 | --- | --- |
-| Columns = subsystems, leftmost column = overall system | Columns are created from the system structure; the overall-system column always stays first |
+| Task definition and requirements list (activity B) | **Project view**: task definition, requirements list with automatic numbering (A, B, C … / 1, 2, 3 …), fixed/desired, value, priority, criticality, stakeholder, notes |
+| Columns = subsystems, leftmost column = overall system (E.4) | Columns are created from the system structure; the overall-system column always stays first |
 | First card of each column describes the submodule | Submodule card is created with each column, stays on top, and is renamed with its column |
-| Tags instead of status columns (Task, Waiting for Approval, Waiting for Parts, Testing, On Hold, Discuss, Submodule, Complete Assembly, Rejected) | Recommended tags in English or German, editable colours and descriptions, filter by tag |
-| Filter by “Task” for the classic Kanban view | **Task view**: all task cards grouped by status, drag & drop to change the status |
+| Tags instead of status columns (E.5) | Recommended tags in English or German, editable colours and descriptions, filter by tag |
+| Filter by “Task” for the classic Kanban view | **Task view**: task cards grouped by status, drag & drop to change the status |
 | Card stores responsible persons, subsystem, status, priority, and dates | Card fields incl. progress, start and due date (overdue cards are highlighted) |
-| Notes structured as Concept → Iterations → Version 1.0 | Dedicated sections; iterations as a dated timeline; several released versions (1.0, 1.1, 2.0) |
+| Notes structured as Concept → Iterations → Version 1.0 (E.7) | Dedicated sections; iterations as a dated timeline; several released versions (1.0, 1.1, 2.0) |
 | Checklist and attachments (CAD files, drawings) | Checklist, file upload with image preview, links to file locations |
-| Linked text document: submodules = chapters, cards = sub-chapters | **Documentation view** generated from the board; export as Markdown or printable HTML (PDF) |
-| Template board | Board templates: guideline template, empty board, filled example |
-| Export as table | CSV (Excel), JSON backup and import |
+| Linked text document: submodules = chapters, cards = sub-chapters | **Documentation view** generated from the board, incl. task definition and requirements; export as Markdown or printable HTML (PDF) |
+| Template board (E.8) | Board templates: guideline template, empty board, filled example |
+| Export as table | CSV (Excel), JSON, complete backup as ZIP including all files, import of JSON and ZIP |
 
-Additional features: full-text search, filter by person, history of every change, drag & drop of cards and columns,
-automatic refresh when colleagues change the board, English and German user interface, light and dark mode.
+Additional features: **AI integration** (project context, built-in assistant, MCP server for AI tools), full-text search, filter by
+person, history of every change, drag & drop of cards and columns, automatic refresh when colleagues change the board,
+English and German user interface, light and dark mode.
+
+![Project view](docs/project.png)
 
 ## Quick start
 
-**Docker (recommended for hosting inside the company network)**
+**Windows:** double-click `start.bat`. **Linux/macOS:** run `./start.sh`.
+On the first start, a virtual environment is created and the required packages are installed (Python ≥ 3.10 is needed).
+The starter **checks which port is free** (from 8000 on), starts the server there, prints the address, and opens the browser:
 
-```bash
-cd software/system-kanban
-docker compose up -d --build
-# open http://localhost:8000
+```
+  System-Kanban is running
+  (port 8000 is in use, using 8001 instead)
+  Open:     http://localhost:8001
+  API:      http://localhost:8001/api/docs
+  MCP:      http://localhost:8001/mcp
+  Data:     C:\...\system-kanban\data
 ```
 
-Data (SQLite database and uploaded files) is stored in the Docker volume `kanban-data`. Back it up by copying the volume.
+Options: `--network` (reachable from other computers in the company network), `--port 9000` (preferred port),
+`--data D:\Kanban` (data folder), `--no-browser`. The same works with `python run.py …` after `pip install -r requirements.txt`.
 
-**Without Docker** (Python ≥ 3.10)
+**Docker (server operation)**
 
 ```bash
-cd software/system-kanban
-pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8000
+docker compose up -d --build                 # http://localhost:8000
+SK_PORT=8080 docker compose up -d --build    # other port
 ```
+
+## Data storage and backup
+
+All data is stored in one folder (default `data/` next to `run.py`, in Docker the volume `kanban-data`):
+
+* `system-kanban.sqlite3` – boards, columns, cards, requirements, tags, history
+* `uploads/` – uploaded files (stored under random names; the original file name is kept in the database)
+
+The location and the used space are shown under *⋯ → Board settings*. For a backup, copy the folder while the server is stopped,
+or download *⋯ → Complete backup (ZIP with files)* per board. A ZIP backup can be imported on any installation
+(*⋯ → Import board*) and also contains the generated documentation as Markdown.
 
 ## Configuration
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `SK_DATA_DIR` | `./data` | Folder for the database and uploads |
-| `SK_ACCESS_TOKEN` | *(empty)* | Optional shared access token. Users sign in once; API clients send `Authorization: Bearer <token>` |
+| `SK_PORT` | `8000` | Preferred port for `run.py` (the next free port is used if it is taken) |
+| `SK_ACCESS_TOKEN` | *(empty)* | Optional shared access token. Users sign in once; API and MCP clients send `Authorization: Bearer <token>` |
 | `SK_MAX_UPLOAD_MB` | `50` | Maximum size of an uploaded file |
+| `SK_LLM_BASE_URL` | *(empty)* | OpenAI-compatible API for the built-in assistant, e.g. `http://localhost:11434/v1` (Ollama) |
+| `SK_LLM_MODEL` | *(empty)* | Model name, e.g. `llama3.1` |
+| `SK_LLM_API_KEY` | *(empty)* | API key, if the service needs one |
 
-For user accounts and single sign-on, run System-Kanban behind a reverse proxy of your company (e.g. with OAuth2 Proxy,
-Authelia, or your existing SSO). The display name in the history is set by each user in the browser.
+For user accounts and single sign-on, run System-Kanban behind a reverse proxy of your company (e.g. OAuth2 Proxy, Authelia,
+or your existing SSO). The display name in the history is set by each user in the browser.
 Use HTTPS when the tool is reachable from outside a trusted network.
 
-## Integration
+## Working with AI tools
 
-* **REST API** with interactive documentation at `/api/docs` (OpenAPI schema at `/api/openapi.json`).
-  Boards, columns, cards, tags, attachments, and history can be read and changed.
-* **Webhooks** (per board, *More → Integration & API*): every change is sent as JSON via `POST`.
+The **AI view** of a board shows the *project context*: task definition, requirements, system structure with all cards
+(status, concept, latest iteration, released version, open checklist items), and recent changes, in a compact Markdown form.
+There are three ways to continue working with AI:
+
+1. **Copy the context** into any AI chat, or fetch it from `/api/boards/{id}/context.md`.
+2. **Built-in project assistant.** Set `SK_LLM_BASE_URL` and `SK_LLM_MODEL`. Any OpenAI-compatible service works; for
+   confidential development data, a model operated on premises (e.g. Ollama, LM Studio, vLLM) is recommended:
+   ```bash
+   ollama pull llama3.1
+   SK_LLM_BASE_URL=http://localhost:11434/v1 SK_LLM_MODEL=llama3.1 python run.py
+   ```
+3. **MCP server for AI tools.** System-Kanban provides a [Model Context Protocol](https://modelcontextprotocol.io) server at
+   `/mcp`. Connected tools can read the context and continue working on the board. Every change appears in the history as
+   “AI assistant (MCP)”.
+   * Claude Code: `claude mcp add --transport http system-kanban http://localhost:8000/mcp`
+   * Claude Desktop and other stdio clients: use the bridge `mcp_stdio.py` (standard library only):
+     ```json
+     "mcpServers": {
+       "system-kanban": {
+         "command": "python",
+         "args": ["C:/path/to/system-kanban/mcp_stdio.py"],
+         "env": {"SK_URL": "http://localhost:8000"}
+       }
+     }
+     ```
+   Tools: `list_boards`, `get_project_context`, `search_cards`, `get_card`, `list_requirements`, `create_card`, `update_card`
+   (status, tags, checklist, released version), `add_iteration`, `move_card`, `add_subsystem`, `add_requirement`,
+   `update_project_context`.
+
+Only connect AI services that are allowed to process your development data.
+
+## Integration with other systems
+
+* **REST API** with interactive documentation at `/api/docs` (OpenAPI schema at `/api/openapi.json`): boards, columns,
+  cards, requirements, tags, attachments, and history can be read and changed.
+* **Webhooks** (per board, *⋯ → Integration & API*): every change is sent as JSON via `POST`.
   With a secret, the request carries the header `X-SystemKanban-Signature: sha256=<HMAC>`.
-* **Exports**: `/api/boards/{id}/export.json`, `export.csv`, `documentation.md`, `documentation.html`.
-* **Project context for AI assistants**: `/api/boards/{id}/context.md` returns the system structure, open work, latest iterations,
-  released versions, and recent changes in a compact Markdown form that can be passed to an assistant based on a large language model
-  (e.g. via retrieval-augmented generation). Only connect assistants that may process your development data, for example models operated on premises.
-
-Example:
+* **Exports**: `export.json`, `export.csv`, `backup.zip`, `documentation.md`, `documentation.html`, `context.md`.
 
 ```bash
 # create a card in column 5 of board 1
@@ -90,8 +142,15 @@ pip install -r requirements-dev.txt
 pytest -q
 ```
 
-The back end is a small FastAPI application (`app/main.py`) with SQLite storage (`app/db.py`); the front end is plain
-HTML, CSS, and JavaScript without a build step (`app/static`).
+| File | Purpose |
+| --- | --- |
+| `run.py` | Starter: free-port detection, data folder, browser |
+| `app/main.py` | FastAPI application: REST API, exports, backup, webhooks |
+| `app/db.py` | SQLite storage (one connection per thread, WAL mode, automatic migrations) |
+| `app/docs.py` | Documentation, HTML export and project context |
+| `app/mcp.py`, `mcp_stdio.py` | MCP server and stdio bridge |
+| `app/ai.py` | Built-in assistant (OpenAI-compatible API) |
+| `app/static/` | User interface: plain HTML, CSS, and JavaScript without a build step |
 
 ## Screenshots
 
@@ -105,7 +164,10 @@ HTML, CSS, and JavaScript without a build step (`app/static`).
 
 System-Kanban ist die Open-Source-Referenzimplementierung des System-Kanban aus dem Leitfaden zur Entwicklung von Sondermaschinen in KMU.
 Spalten sind die Subsysteme der Systemstruktur, Tags zeigen den Status, und jede Karte dokumentiert ihr Element vom Konzept über die
-Iterationen bis zur freigegebenen Version. Das Werkzeug ist ein Prototyp, kostenlos nutzbar (MIT-Lizenz), kann mit Docker im
-Firmennetz betrieben werden und lässt sich über REST-API, Webhooks und Exporte in andere Systeme einbinden. Die Oberfläche ist auf
-Deutsch und Englisch verfügbar. Die Software wurde im Auftrag der Autoren von Claude (Anthropic) als Beispielimplementierung programmiert
+Iterationen bis zur freigegebenen Version. Aufgabenstellung und Anforderungsliste (Aktivität B) werden in der Projektansicht gepflegt.
+Das Werkzeug ist ein Prototyp und kostenlos nutzbar (MIT-Lizenz). Start unter Windows per Doppelklick auf `start.bat`; der Starter
+sucht automatisch einen freien Port und öffnet den Browser. Für den Betrieb im Firmennetz gibt es `--network` oder Docker.
+Daten liegen in einem Ordner (SQLite-Datenbank und Dateien); pro Board kann eine vollständige ZIP-Sicherung erstellt werden.
+KI-Werkzeuge lassen sich über den Projektkontext, einen eingebauten Assistenten (z. B. mit einem lokalen Sprachmodell) und einen
+MCP-Server einbinden. Die Oberfläche ist auf Deutsch und Englisch verfügbar. Die Software wurde im Auftrag der Autoren von Claude (Anthropic) als Beispielimplementierung programmiert
 und ist durch automatisierte Tests abgesichert; eine Evaluation in einem Industrieprojekt steht noch aus.

@@ -68,6 +68,19 @@ def tag_rows(lang: str):
 EXAMPLE = {
     "name": "Example: Enclosure for an additive manufacturing test cell",
     "description": "Exemplary board based on the example used in the guideline. It was not developed with the guideline and only illustrates the structure.",
+    "task_definition": "Develop an enclosure for a 3D printer in an additive manufacturing test cell. The enclosure keeps the temperature "
+                       "inside constant, protects the surroundings from particles, and allows sensors to be mounted flexibly for experiments.",
+    "context_notes": "Prototype for a research test cell. Parts are manufactured in-house where possible (3D printing, sheet metal).",
+    "requirements": [
+        # category, title, binding, value, priority, criticality, stakeholder, note
+        ("non_technical", "Timeframe", "fixed", "Operational by end of March", "high", "medium", "Management", ""),
+        ("non_technical", "Material costs", "desired", "< 2,000 €", "medium", "low", "Management", ""),
+        ("non_technical", "Documentation", "fixed", "System-Kanban with linked documentation", "medium", "low", "Design", ""),
+        ("technical", "Inside temperature", "fixed", "50 °C ± 2 K", "high", "high", "Research", "Walls must withstand 50 °C permanently."),
+        ("technical", "Sensor mounting", "fixed", "Grid on all walls", "high", "medium", "Research", ""),
+        ("technical", "Access for maintenance", "desired", "Door ≥ 600 mm wide", "medium", "high", "Operation", "Door size affects the frame."),
+        ("technical", "Particle filter", "fixed", "Filter class H13", "high", "medium", "Safety", ""),
+    ],
     "columns": [
         ("Enclosure for AM test cell", True, [
             {"title": "Enclosure for AM test cell", "kind": "overall", "tags": ["submodule", "complete_assembly"],

@@ -14,6 +14,7 @@ import threading
 import urllib.parse
 import urllib.request
 import uuid
+import zipfile
 from typing import List, Optional
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
@@ -75,6 +76,8 @@ class BoardPatch(BaseModel):
     name: Optional[str] = None
     description: Optional[str] = None
     doc_link: Optional[str] = None
+    task_definition: Optional[str] = None
+    context_notes: Optional[str] = None
     archived: Optional[bool] = None
 
 
@@ -138,6 +141,37 @@ class TagPatch(BaseModel):
     name: Optional[str] = None
     color: Optional[str] = None
     description: Optional[str] = None
+
+
+class RequirementIn(BaseModel):
+    title: str = Field(..., min_length=1, max_length=300)
+    category: str = Field("technical", description="technical | non_technical")
+    binding: str = Field("fixed", description="fixed (mandatory) | desired (wish)")
+    value: str = ""
+    priority: str = "medium"
+    criticality: str = ""
+    stakeholder: str = ""
+    note: str = ""
+    fulfillment: str = ""
+    code: str = ""
+
+
+class RequirementPatch(BaseModel):
+    title: Optional[str] = None
+    category: Optional[str] = None
+    binding: Optional[str] = None
+    value: Optional[str] = None
+    priority: Optional[str] = None
+    criticality: Optional[str] = None
+    stakeholder: Optional[str] = None
+    note: Optional[str] = None
+    fulfillment: Optional[str] = None
+    code: Optional[str] = None
+
+
+class AssistantIn(BaseModel):
+    question: str = Field(..., min_length=1, max_length=4000)
+    history: list = Field(default_factory=list)
 
 
 class WebhookIn(BaseModel):
@@ -252,6 +286,15 @@ def build_board(con, body: BoardIn, who: str) -> int:
                     (bid, t["key"], t["name"], t["color"], t["description"], t["position"]))
     keys = tag_ids_by_key(con, bid)
     if body.template == "example":
+        con.execute("UPDATE boards SET task_definition=?, context_notes=? WHERE id=?",
+                    (EXAMPLE["task_definition"], EXAMPLE["context_notes"], bid))
+        counters = {"technical": 0, "non_technical": 0}
+        for pos, (cat, title, binding, value, prio, crit, stake, note) in enumerate(EXAMPLE["requirements"]):
+            counters[cat] += 1
+            code = chr(64 + counters[cat]) if cat == "non_technical" else str(counters[cat])
+            con.execute(f"INSERT INTO requirements(board_id, {', '.join(REQ_FIELDS)}, position, created_at, updated_at) "
+                        f"VALUES (?, {', '.join('?' * len(REQ_FIELDS))}, ?, ?, ?)",
+                        (bid, code, cat, title, binding, value, prio, crit, stake, note, "", pos, ts, ts))
         for col_name, overall, cards in EXAMPLE["columns"]:
             col = insert_column(con, bid, col_name, overall)
             for c in cards:
@@ -286,6 +329,8 @@ def full_board(con, board_id):
     b["tags"] = [dict(r) for r in con.execute("SELECT * FROM tags WHERE board_id=? ORDER BY position, id", (board_id,))]
     b["cards"] = [card_dict(con, r) for r in con.execute(
         "SELECT * FROM cards WHERE board_id=? ORDER BY column_id, position, id", (board_id,))]
+    b["requirements"] = [dict(r) for r in con.execute(
+        "SELECT * FROM requirements WHERE board_id=? ORDER BY category, position, id", (board_id,))]
     return b
 
 
@@ -316,7 +361,14 @@ app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 @app.get("/api/health", tags=["meta"])
 def health():
-    return {"status": "ok", "version": VERSION, "auth": bool(ACCESS_TOKEN)}
+    from . import ai
+    return {"status": "ok", "version": VERSION, "auth": bool(ACCESS_TOKEN), "assistant": ai.llm_configured()}
+
+
+@app.get("/api/storage", tags=["meta"], dependencies=[Depends(check_auth)])
+def storage():
+    """Where the database and the uploaded files are stored, and how much space they use."""
+    return db.storage_info()
 
 
 # --------------------------------------------------------------------------- boards
@@ -632,48 +684,192 @@ def delete_webhook(hook_id: int):
 
 
 # --------------------------------------------------------------------------- export / import
-@app.get("/api/boards/{board_id}/export.json", tags=["export"], dependencies=[Depends(check_auth)])
-def export_json(board_id: int):
+CARD_EXPORT_FIELDS = ("title", "kind", "status", "priority", "progress", "start_date", "due_date", "assignees", "summary",
+                      "concept", "iterations", "versions", "checklist", "links", "doc_link")
+REQ_FIELDS = ("code", "category", "title", "binding", "value", "priority", "criticality", "stakeholder", "note", "fulfillment")
+
+
+def board_export(board_id: int, with_files: bool = False) -> dict:
     b = full_board(db.get_con(), board_id)
     tagname = {t["id"]: t["name"] for t in b["tags"]}
-    colname = {c["id"]: c["name"] for c in b["columns"]}
-    out = {
-        "format": "system-kanban", "version": 1, "exported_at": db.now(),
-        "board": {k: b[k] for k in ("name", "description", "doc_link")},
+
+    def att(a):
+        out = {"filename": a["filename"], "mime": a["mime"]}
+        if with_files:
+            out["file"] = f"files/{a['id']}_{a['filename']}"
+        return out
+
+    return {
+        "format": "system-kanban", "version": 2, "exported_at": db.now(),
+        "board": {k: b.get(k, "") for k in ("name", "description", "doc_link", "task_definition", "context_notes")},
         "tags": [{k: t[k] for k in ("key", "name", "color", "description")} for t in b["tags"]],
+        "requirements": [{k: r[k] for k in REQ_FIELDS} for r in b["requirements"]],
         "columns": [{"name": c["name"], "description": c["description"], "is_overall": bool(c["is_overall"]),
-                     "cards": [{**{k: card[k] for k in ("title", "kind", "status", "priority", "progress", "start_date",
-                                                       "due_date", "assignees", "summary", "concept", "iterations",
-                                                       "versions", "checklist", "links", "doc_link")},
+                     "cards": [{**{k: card[k] for k in CARD_EXPORT_FIELDS},
                                 "tags": [tagname[t] for t in card["tags"]],
-                                "attachments": [a["filename"] for a in card["attachments"]]}
-                               for card in b["cards"] if colname.get(card["column_id"]) is not None and card["column_id"] == c["id"]]}
+                                "attachments": [att(a) for a in card["attachments"]]}
+                               for card in b["cards"] if card["column_id"] == c["id"]]}
                     for c in b["columns"]],
-    }
-    return JSONResponse(out, headers={"Content-Disposition": f'attachment; filename="{_slug(b["name"])}.json"'})
+    }, b
 
 
-@app.post("/api/import", tags=["export"], status_code=201, dependencies=[Depends(check_auth)])
-def import_json(data: dict, request: Request):
+@app.get("/api/boards/{board_id}/export.json", tags=["export"], dependencies=[Depends(check_auth)])
+def export_json(board_id: int):
+    """Board structure and content as JSON (without the uploaded files; use backup.zip for a complete copy)."""
+    data, b = board_export(board_id)
+    return JSONResponse(data, headers={"Content-Disposition": f'attachment; filename="{_slug(b["name"])}.json"'})
+
+
+@app.get("/api/boards/{board_id}/backup.zip", tags=["export"], dependencies=[Depends(check_auth)])
+def export_zip(board_id: int):
+    """Complete backup of a board including all uploaded files and the generated documentation."""
+    data, b = board_export(board_id, with_files=True)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("board.json", json.dumps(data, ensure_ascii=False, indent=2))
+        z.writestr("documentation.md", board_to_markdown(b))
+        for card in b["cards"]:
+            for a in card["attachments"]:
+                stored = one(db.get_con(), "SELECT stored_name FROM attachments WHERE id=?", a["id"])["stored_name"]
+                path = os.path.join(db.UPLOAD_DIR, stored)
+                if os.path.exists(path):
+                    z.write(path, f"files/{a['id']}_{a['filename']}")
+    return Response(buf.getvalue(), media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{_slug(b["name"])}-backup.zip"'})
+
+
+def import_data(data: dict, who: str, files: Optional[zipfile.ZipFile] = None) -> dict:
     if data.get("format") != "system-kanban":
         raise HTTPException(422, "Not a System-Kanban export")
+    stored_files = []
     with db.tx() as con:
         ts = db.now()
         b = data.get("board", {})
-        bid = con.execute("INSERT INTO boards(name, description, doc_link, created_at, updated_at) VALUES (?,?,?,?,?)",
-                          (b.get("name", "Imported board"), b.get("description", ""), b.get("doc_link", ""), ts, ts)).lastrowid
+        bid = con.execute(
+            "INSERT INTO boards(name, description, doc_link, task_definition, context_notes, created_at, updated_at) VALUES (?,?,?,?,?,?,?)",
+            (b.get("name", "Imported board"), b.get("description", ""), b.get("doc_link", ""),
+             b.get("task_definition", ""), b.get("context_notes", ""), ts, ts)).lastrowid
         by_name = {}
         for pos, t in enumerate(data.get("tags", [])):
             by_name[t["name"]] = con.execute(
                 "INSERT INTO tags(board_id, key, name, color, description, position) VALUES (?,?,?,?,?,?)",
                 (bid, t.get("key", ""), t["name"], t.get("color", "#64748b"), t.get("description", ""), pos)).lastrowid
+        for pos, r in enumerate(data.get("requirements", [])):
+            con.execute(f"INSERT INTO requirements(board_id, {', '.join(REQ_FIELDS)}, position, created_at, updated_at) "
+                        f"VALUES (?, {', '.join('?' * len(REQ_FIELDS))}, ?, ?, ?)",
+                        (bid, *[r.get(k, "") for k in REQ_FIELDS], pos, ts, ts))
         for c in data.get("columns", []):
             cid = insert_column(con, bid, c["name"], c.get("is_overall", False), c.get("description", ""))
             for card in c.get("cards", []):
                 _validate(card.get("kind"), card.get("status"), card.get("priority"))
-                insert_card(con, bid, cid, card, [by_name[n] for n in card.get("tags", []) if n in by_name])
-        log(con, bid, None, "board.imported", b.get("name", ""), actor(request))
+                card_id = insert_card(con, bid, cid, card, [by_name[n] for n in card.get("tags", []) if n in by_name])
+                for a in card.get("attachments", []):
+                    if not isinstance(a, dict) or not files or a.get("file") not in files.namelist():
+                        continue
+                    stored = uuid.uuid4().hex
+                    content = files.read(a["file"])
+                    with open(os.path.join(db.UPLOAD_DIR, stored), "wb") as f:
+                        f.write(content)
+                    stored_files.append(stored)
+                    con.execute("INSERT INTO attachments(card_id, filename, stored_name, mime, size, uploaded_by, uploaded_at) VALUES (?,?,?,?,?,?,?)",
+                                (card_id, os.path.basename(a["filename"])[:200], stored, a.get("mime", "application/octet-stream"),
+                                 len(content), who, ts))
+        log(con, bid, None, "board.imported", b.get("name", ""), who)
         return full_board(con, bid)
+
+
+@app.post("/api/import", tags=["export"], status_code=201, dependencies=[Depends(check_auth)])
+def import_json(data: dict, request: Request):
+    """Create a new board from a JSON export."""
+    return import_data(data, actor(request))
+
+
+@app.post("/api/import/zip", tags=["export"], status_code=201, dependencies=[Depends(check_auth)])
+async def import_zip(request: Request, file: UploadFile = File(...)):
+    """Create a new board from a backup.zip, including all files."""
+    raw = await file.read()
+    try:
+        z = zipfile.ZipFile(io.BytesIO(raw))
+        data = json.loads(z.read("board.json"))
+    except (zipfile.BadZipFile, KeyError, ValueError):
+        raise HTTPException(422, "Not a System-Kanban backup (board.json missing)")
+    os.makedirs(db.UPLOAD_DIR, exist_ok=True)
+    return import_data(data, actor(request), z)
+
+
+# --------------------------------------------------------------------------- requirements (guideline activity B)
+def next_code(con, board_id, category):
+    codes = {r[0] for r in con.execute("SELECT code FROM requirements WHERE board_id=? AND category=?", (board_id, category))}
+    i = 1
+    while True:
+        if category == "non_technical":
+            n, code = i, ""
+            while n:
+                n, rem = divmod(n - 1, 26)
+                code = chr(65 + rem) + code
+        else:
+            code = str(i)
+        if code not in codes:
+            return code
+        i += 1
+
+
+def _check_req(d):
+    if d.get("category") not in (None, "technical", "non_technical"):
+        raise HTTPException(422, "category must be technical or non_technical")
+    if d.get("binding") not in (None, "fixed", "desired"):
+        raise HTTPException(422, "binding must be fixed or desired")
+    if d.get("priority") not in (None, "low", "medium", "high"):
+        raise HTTPException(422, "priority must be low, medium or high")
+
+
+@app.get("/api/boards/{board_id}/requirements", tags=["requirements"], dependencies=[Depends(check_auth)])
+def list_requirements(board_id: int):
+    return full_board(db.get_con(), board_id)["requirements"]
+
+
+@app.post("/api/boards/{board_id}/requirements", tags=["requirements"], status_code=201, dependencies=[Depends(check_auth)])
+def create_requirement(board_id: int, body: RequirementIn, request: Request):
+    d = body.model_dump()
+    _check_req(d)
+    with db.tx() as con:
+        one(con, "SELECT id FROM boards WHERE id=?", board_id)
+        d["code"] = d["code"].strip() or next_code(con, board_id, d["category"])
+        pos = con.execute("SELECT COALESCE(MAX(position)+1,0) FROM requirements WHERE board_id=?", (board_id,)).fetchone()[0]
+        ts = db.now()
+        rid = con.execute(f"INSERT INTO requirements(board_id, {', '.join(REQ_FIELDS)}, position, created_at, updated_at) "
+                          f"VALUES (?, {', '.join('?' * len(REQ_FIELDS))}, ?, ?, ?)",
+                          (board_id, *[d[k] for k in REQ_FIELDS], pos, ts, ts)).lastrowid
+        log(con, board_id, None, "requirement.created", f"{d['code']} {d['title']}", actor(request))
+        out = dict(one(con, "SELECT * FROM requirements WHERE id=?", rid))
+    fire_webhooks(board_id, "requirement.created", out)
+    return out
+
+
+@app.patch("/api/requirements/{req_id}", tags=["requirements"], dependencies=[Depends(check_auth)])
+def patch_requirement(req_id: int, body: RequirementPatch, request: Request):
+    d = body.model_dump(exclude_none=True)
+    _check_req(d)
+    with db.tx() as con:
+        r = one(con, "SELECT * FROM requirements WHERE id=?", req_id)
+        if "category" in d and d["category"] != r["category"] and "code" not in d:
+            d["code"] = next_code(con, r["board_id"], d["category"])
+        for k, v in d.items():
+            con.execute(f"UPDATE requirements SET {k}=? WHERE id=?", (v, req_id))
+        con.execute("UPDATE requirements SET updated_at=? WHERE id=?", (db.now(), req_id))
+        log(con, r["board_id"], None, "requirement.updated", f"{r['code']} {', '.join(d)}", actor(request))
+        out = dict(one(con, "SELECT * FROM requirements WHERE id=?", req_id))
+    fire_webhooks(r["board_id"], "requirement.updated", out)
+    return out
+
+
+@app.delete("/api/requirements/{req_id}", tags=["requirements"], status_code=204, dependencies=[Depends(check_auth)])
+def delete_requirement(req_id: int, request: Request):
+    with db.tx() as con:
+        r = one(con, "SELECT * FROM requirements WHERE id=?", req_id)
+        con.execute("DELETE FROM requirements WHERE id=?", (req_id,))
+        log(con, r["board_id"], None, "requirement.deleted", f"{r['code']} {r['title']}", actor(request))
+    return Response(status_code=204)
 
 
 @app.get("/api/boards/{board_id}/export.csv", tags=["export"], dependencies=[Depends(check_auth)])
@@ -716,3 +912,32 @@ def ai_context(board_id: int, include_completed: bool = True):
 
 def _slug(s):
     return "".join(ch if ch.isalnum() else "-" for ch in s.lower()).strip("-")[:60] or "board"
+
+
+# --------------------------------------------------------------------------- AI integration
+@app.post("/api/boards/{board_id}/assistant", tags=["integration"], dependencies=[Depends(check_auth)])
+def assistant(board_id: int, body: AssistantIn):
+    """Ask the configured language model a question about the project (needs SK_LLM_BASE_URL)."""
+    from . import ai
+    b = full_board(db.get_con(), board_id)
+    context = board_to_context(b, activity(board_id, limit=30))
+    return {"answer": ai.ask(context, body.question, body.history)}
+
+
+@app.post("/mcp", tags=["integration"], dependencies=[Depends(check_auth)])
+async def mcp_endpoint(request: Request):
+    """Model Context Protocol endpoint (streamable HTTP, JSON responses) for AI tools such as Claude."""
+    from . import mcp
+    try:
+        msg = await request.json()
+    except ValueError:
+        return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}, status_code=400)
+    out = mcp.handle(msg)
+    if out is None:
+        return Response(status_code=202)
+    return JSONResponse(out)
+
+
+@app.get("/mcp", include_in_schema=False)
+def mcp_get():
+    return Response(status_code=405, headers={"Allow": "POST"})

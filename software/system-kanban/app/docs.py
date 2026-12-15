@@ -19,10 +19,35 @@ def _ordered(board):
         yield col, cards, tagname
 
 
+BINDING = {"fixed": "F", "desired": "D"}
+
+
+def requirements_table(reqs) -> list:
+    if not reqs:
+        return []
+    out = ["| No. | Requirement | F/D | Value | Priority | Criticality | Stakeholder | Note / fulfillment |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for r in reqs:
+        note = " ".join(x for x in (r.get("note", ""), r.get("fulfillment", "")) if x)
+        cells = [r["code"], r["title"], BINDING.get(r["binding"], r["binding"]), r["value"], r["priority"],
+                 r["criticality"], r["stakeholder"], note]
+        out.append("| " + " | ".join(str(c).replace("|", "/").replace("\n", " ") for c in cells) + " |")
+    return out + ["", "F = fixed requirement, D = desired requirement (wish).", ""]
+
+
 def board_to_markdown(board: dict) -> str:
     out = [f"# {board['name']}", ""]
     if board.get("description"):
         out += [board["description"], ""]
+    if board.get("task_definition") or board.get("requirements"):
+        out += ["## 0 Task and requirements", ""]
+        if board.get("task_definition"):
+            out += ["**Task definition**", "", board["task_definition"], ""]
+        reqs = board.get("requirements", [])
+        for cat, label in (("non_technical", "Non-technical requirements"), ("technical", "Technical requirements")):
+            part = [r for r in reqs if r["category"] == cat]
+            if part:
+                out += [f"**{label}**", ""] + requirements_table(part)
     for ci, (col, cards, tagname) in enumerate(_ordered(board), 1):
         out += [f"## {ci} {col['name']}", ""]
         if col.get("description"):
@@ -67,8 +92,21 @@ def board_to_markdown(board: dict) -> str:
 
 def md_to_html(md: str) -> str:
     """Tiny Markdown renderer for the export (headings, emphasis, lists, links, check boxes)."""
-    lines, out, in_list = md.split("\n"), [], False
+    lines, out, in_list, in_table = md.split("\n"), [], False, False
     for ln in lines:
+        if ln.startswith("| "):
+            cells = [html.escape(c.strip()) for c in ln.strip().strip("|").split("|")]
+            if set("".join(cells)) <= set("- "):
+                continue
+            if not in_table:
+                out.append("<table><tr>" + "".join(f"<th>{c}</th>" for c in cells) + "</tr>")
+                in_table = True
+            else:
+                out.append("<tr>" + "".join(f"<td>{c}</td>" for c in cells) + "</tr>")
+            continue
+        if in_table:
+            out.append("</table>")
+            in_table = False
         e = html.escape(ln)
         e = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", e)
         e = re.sub(r"(?<!\*)\*(?!\s)(.+?)\*", r"<em>\1</em>", e)
@@ -102,7 +140,8 @@ def board_to_html(board: dict) -> str:
 body{{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:820px;margin:40px auto;padding:0 24px;color:#1f2937;line-height:1.55}}
 h1{{font-size:28px;border-bottom:2px solid #0f766e;padding-bottom:8px}} h2{{margin-top:36px;color:#0f766e;page-break-after:avoid}}
 h3{{margin-top:24px;page-break-after:avoid}} em{{color:#6b7280;font-style:normal;font-size:14px}} a{{color:#0f766e}}
-ul{{padding-left:22px}} @media print{{body{{margin:0}} a{{color:inherit}}}}
+ul{{padding-left:22px}} table{{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}}
+th,td{{border:1px solid #d1d5db;padding:4px 6px;text-align:left;vertical-align:top}} th{{background:#f3f4f6}} @media print{{body{{margin:0}} a{{color:inherit}}}}
 </style></head><body>{body}</body></html>"""
 
 
@@ -112,6 +151,18 @@ def board_to_context(board: dict, activity: list, include_completed: bool = True
     lines = [f"# Project context: {board['name']}", ""]
     if board.get("description"):
         lines += [board["description"], ""]
+    if board.get("task_definition"):
+        lines += ["## Task definition", "", board["task_definition"], ""]
+    if board.get("requirements"):
+        lines += ["## Requirements (F = fixed, D = desired)", ""]
+        for r in board["requirements"]:
+            extra = " | ".join(f"{k}={r[k]}" for k in ("value", "priority", "criticality", "stakeholder", "fulfillment") if r.get(k))
+            lines.append(f"- {r['code']} [{'technical' if r['category'] == 'technical' else 'non-technical'}, "
+                         f"{BINDING.get(r['binding'], r['binding'])}] {r['title']}" + (f" | {extra}" if extra else "")
+                         + (f" | note: {r['note']}" if r.get("note") else ""))
+        lines.append("")
+    if board.get("context_notes"):
+        lines += ["## Context notes", "", board["context_notes"], ""]
     lines += ["System structure (columns = subsystems, cards = elements):", ""]
     for col, cards, _ in _ordered(board):
         lines.append(f"## Subsystem: {col['name']}")

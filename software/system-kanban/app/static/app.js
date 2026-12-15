@@ -47,6 +47,20 @@ const I18N = {
     taskViewHint: 'Cards with the tag “Task”, grouped by status.', noTasks: 'No cards with the tag “Task” yet.',
     overdue: 'overdue', noBoard: 'No board selected', filesTooLarge: 'Upload failed', importDone: 'Board imported', created: 'Board created',
     in: 'in', shown: 'shown', of: 'of', open: 'Open',
+    viewProject: 'Project', viewAI: 'AI',
+    taskDef: 'Task definition', taskDefHint: 'Goal of the project (guideline activity B). Everyone works toward this goal.',
+    taskDefPh: 'What is to be developed, for whom, and why?',
+    reqs: 'Requirements', reqsHint: 'Non-technical requirements are numbered A, B, C …, technical requirements 1, 2, 3 … (guideline B.2).',
+    nonTech: 'Non-technical requirements', tech: 'Technical requirements', addReq: '+ Add requirement',
+    reqNo: 'No.', reqTitle: 'Requirement', reqFD: 'F/D', reqValue: 'Value', reqPrio: 'Priority', reqCrit: 'Criticality', reqStake: 'Stakeholder', reqNote: 'Note / fulfillment',
+    fixed: 'F – fixed', desired: 'D – desired', notes: 'Context notes', notesHint: 'Boundary conditions, decisions, contacts – everything an assistant or a new colleague should know.',
+    aiTitle: 'Continue working with AI', aiLead: 'The project context combines task definition, requirements, system structure, open work and recent changes. AI tools can read it and continue working on the board.',
+    ctxTitle: 'Project context', copy: 'Copy', copied: 'Copied to clipboard', openNew: 'Open as text',
+    assistant: 'Project assistant', assistantOff: 'No language model is configured. Set SK_LLM_BASE_URL and SK_LLM_MODEL (e.g. a local Ollama server) to enable the assistant.',
+    askPh: 'Ask about the project, e.g. “What is open in the subsystem Door?”', ask: 'Ask', thinking: 'Thinking…',
+    mcpTitle: 'Connect AI tools (MCP)', mcpLead: 'AI tools that support the Model Context Protocol (e.g. Claude Desktop, Claude Code) can read the project context and create cards, document iterations and add requirements. All changes appear in the history as “AI assistant (MCP)”.',
+    mcpTools: 'Available tools', backupZip: 'Complete backup (ZIP with files)', storage: 'Storage', storageLead: 'Database and files are stored on the server in:',
+    importLead2: 'JSON export or complete backup (ZIP).', exampleHint: 'Example',
   },
   de: {
     viewSystem: 'Systemansicht', viewTasks: 'Aufgabenansicht', viewDocs: 'Dokumentation', search: 'Karten suchen',
@@ -91,6 +105,20 @@ const I18N = {
     taskViewHint: 'Karten mit dem Tag „Task“, gruppiert nach Status.', noTasks: 'Noch keine Karten mit dem Tag „Task“.',
     overdue: 'überfällig', noBoard: 'Kein Board gewählt', filesTooLarge: 'Hochladen fehlgeschlagen', importDone: 'Board importiert', created: 'Board angelegt',
     in: 'in', shown: 'angezeigt', of: 'von', open: 'Öffnen',
+    viewProject: 'Projekt', viewAI: 'KI',
+    taskDef: 'Aufgabenstellung', taskDefHint: 'Ziel des Projekts (Leitfaden-Aktivität B). Alle arbeiten auf dieses Ziel hin.',
+    taskDefPh: 'Was soll für wen und warum entwickelt werden?',
+    reqs: 'Anforderungen', reqsHint: 'Nichttechnische Anforderungen werden mit A, B, C …, technische mit 1, 2, 3 … nummeriert (Leitfaden B.2).',
+    nonTech: 'Nichttechnische Anforderungen', tech: 'Technische Anforderungen', addReq: '+ Anforderung hinzufügen',
+    reqNo: 'Nr.', reqTitle: 'Anforderung', reqFD: 'F/W', reqValue: 'Wert', reqPrio: 'Priorität', reqCrit: 'Kritikalität', reqStake: 'Stakeholder', reqNote: 'Anmerkung / Erfüllung',
+    fixed: 'F – Festforderung', desired: 'W – Wunsch', notes: 'Kontextnotizen', notesHint: 'Randbedingungen, Entscheidungen, Ansprechpartner – alles, was ein Assistent oder neue Kollegen wissen sollten.',
+    aiTitle: 'Mit KI weiterarbeiten', aiLead: 'Der Projektkontext fasst Aufgabenstellung, Anforderungen, Systemstruktur, offene Arbeit und letzte Änderungen zusammen. KI-Werkzeuge können ihn lesen und am Board weiterarbeiten.',
+    ctxTitle: 'Projektkontext', copy: 'Kopieren', copied: 'In die Zwischenablage kopiert', openNew: 'Als Text öffnen',
+    assistant: 'Projektassistent', assistantOff: 'Kein Sprachmodell konfiguriert. SK_LLM_BASE_URL und SK_LLM_MODEL setzen (z. B. ein lokaler Ollama-Server), um den Assistenten zu aktivieren.',
+    askPh: 'Frage zum Projekt, z. B. „Was ist im Subsystem Tür noch offen?“', ask: 'Fragen', thinking: 'Denkt nach…',
+    mcpTitle: 'KI-Werkzeuge verbinden (MCP)', mcpLead: 'KI-Werkzeuge mit Model Context Protocol (z. B. Claude Desktop, Claude Code) können den Projektkontext lesen und Karten anlegen, Iterationen dokumentieren und Anforderungen ergänzen. Alle Änderungen erscheinen im Verlauf als „AI assistant (MCP)“.',
+    mcpTools: 'Verfügbare Werkzeuge', backupZip: 'Vollständige Sicherung (ZIP mit Dateien)', storage: 'Speicher', storageLead: 'Datenbank und Dateien liegen auf dem Server in:',
+    importLead2: 'JSON-Export oder vollständige Sicherung (ZIP).', exampleHint: 'Beispiel',
   },
 };
 let lang = localStorage.getItem('sk.lang') || (navigator.language || 'en').slice(0, 2);
@@ -101,7 +129,7 @@ const PRIOS = ['low', 'medium', 'high', 'urgent'];
 
 // ------------------------------------------------------------------ state
 const S = {
-  boards: [], board: null, view: localStorage.getItem('sk.view') || 'system',
+  boards: [], board: null, view: localStorage.getItem('sk.view') || 'system', health: {}, chat: [],
   filters: { tags: new Set(), assignee: '', q: '', hideRejected: false },
   user: localStorage.getItem('sk.user') || '', openCard: null, drag: null,
 };
@@ -193,13 +221,15 @@ function render() {
   $('#boardName').textContent = S.board ? S.board.name : t('noBoard');
   $$('#views button').forEach((b) => b.classList.toggle('active', b.dataset.view === S.view));
   $('#views').hidden = !S.board;
-  $('#filterbar').hidden = !S.board || S.view === 'docs';
+  $('#filterbar').hidden = !S.board || !['system', 'tasks'].includes(S.view);
   const main = $('#main');
   main.innerHTML = '';
   if (!S.board) return renderWelcome(main);
   renderFilters();
   if (S.view === 'tasks') renderTasks(main);
   else if (S.view === 'docs') renderDocs(main);
+  else if (S.view === 'project') renderProject(main);
+  else if (S.view === 'ai') renderAI(main);
   else renderSystem(main);
   updateStats();
 }
@@ -422,8 +452,16 @@ function renderTasks(main) {
 
 // ------------------------------------------------------------------ documentation view
 function mdToHtml(md) {
-  const out = []; let list = false;
+  const out = []; let list = false; let table = false;
   for (const ln of md.split('\n')) {
+    if (ln.startsWith('| ')) {
+      const cells = ln.trim().replace(/^\||\|$/g, '').split('|').map((c) => esc(c.trim()));
+      if (cells.join('').replace(/[-\s]/g, '') === '') continue;
+      if (!table) { out.push('<table><tr>' + cells.map((c) => `<th>${c}</th>`).join('') + '</tr>'); table = true; }
+      else out.push('<tr>' + cells.map((c) => `<td>${c}</td>`).join('') + '</tr>');
+      continue;
+    }
+    if (table) { out.push('</table>'); table = false; }
     let e = esc(ln).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|\s)\*(?!\s)(.+?)\*/g, '$1<em>$2</em>')
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
     const m = ln.match(/^(#{1,6}) /); const item = ln.startsWith('- ');
@@ -433,6 +471,7 @@ function mdToHtml(md) {
     else if (ln.trim()) out.push(`<p>${e}</p>`);
   }
   if (list) out.push('</ul>');
+  if (table) out.push('</table>');
   return out.join('\n');
 }
 
@@ -447,6 +486,110 @@ async function renderDocs(main) {
     if (c) el.onclick = () => openDrawer(c.id);
   });
   main.append(tools, doc);
+}
+
+
+// ------------------------------------------------------------------ project view (task definition, requirements, notes)
+let boardTimer = null;
+function saveBoardField(field, value) {
+  S.board[field] = value;
+  clearTimeout(boardTimer);
+  boardTimer = setTimeout(async () => { const b = await api('PATCH', `/api/boards/${S.board.id}`, { [field]: value }); S.board.updated_at = b.updated_at; }, 600);
+}
+
+function renderProject(main) {
+  const b = S.board;
+  const el = h(`<div class="page">
+    <section class="panel"><h2>${esc(t('taskDef'))}</h2><p class="hint">${esc(t('taskDefHint'))}</p>
+      <textarea class="inp big" id="pTask" placeholder="${esc(t('taskDefPh'))}">${esc(b.task_definition || '')}</textarea></section>
+    <section class="panel"><h2>${esc(t('reqs'))}</h2><p class="hint">${esc(t('reqsHint'))}</p><div id="reqs"></div></section>
+    <section class="panel"><h2>${esc(t('notes'))}</h2><p class="hint">${esc(t('notesHint'))}</p>
+      <textarea class="inp big" id="pNotes">${esc(b.context_notes || '')}</textarea></section>
+  </div>`);
+  $('#pTask', el).oninput = (e) => saveBoardField('task_definition', e.target.value);
+  $('#pNotes', el).oninput = (e) => saveBoardField('context_notes', e.target.value);
+  const box = $('#reqs', el);
+  const sel = (opts, v) => opts.map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  const prio = [['low', t('low')], ['medium', t('medium')], ['high', t('high')]];
+  const draw = () => {
+    box.innerHTML = '';
+    for (const [cat, label] of [['non_technical', t('nonTech')], ['technical', t('tech')]]) {
+      const rows = b.requirements.filter((r) => r.category === cat);
+      const tbl = h(`<div class="req-group"><h3>${esc(label)}</h3><div class="table-wrap"><table class="req">
+        <thead><tr><th style="width:52px">${esc(t('reqNo'))}</th><th>${esc(t('reqTitle'))}</th><th style="width:130px">${esc(t('reqFD'))}</th><th>${esc(t('reqValue'))}</th>
+        <th style="width:105px">${esc(t('reqPrio'))}</th><th style="width:105px">${esc(t('reqCrit'))}</th><th style="width:120px">${esc(t('reqStake'))}</th><th>${esc(t('reqNote'))}</th><th style="width:30px"></th></tr></thead>
+        <tbody></tbody></table></div><button class="add-card" style="margin:8px 0 0">${esc(t('addReq'))}</button></div>`);
+      const tb = $('tbody', tbl);
+      for (const r of rows) {
+        const tr = h(`<tr data-id="${r.id}">
+          <td><input data-k="code" value="${esc(r.code)}"></td><td><input data-k="title" value="${esc(r.title)}"></td>
+          <td><select data-k="binding">${sel([['fixed', t('fixed')], ['desired', t('desired')]], r.binding)}</select></td>
+          <td><input data-k="value" value="${esc(r.value)}"></td>
+          <td><select data-k="priority">${sel(prio, r.priority)}</select></td>
+          <td><select data-k="criticality">${sel([['', '–'], ...prio], r.criticality)}</select></td>
+          <td><input data-k="stakeholder" value="${esc(r.stakeholder)}"></td>
+          <td><input data-k="note" value="${esc([r.note, r.fulfillment].filter(Boolean).join(' '))}"></td>
+          <td><button class="x" title="${esc(t('del'))}">✕</button></td></tr>`);
+        $$('[data-k]', tr).forEach((inp) => {
+          inp.addEventListener('change', async () => {
+            const patch = { [inp.dataset.k]: inp.value }; if (inp.dataset.k === 'note') patch.fulfillment = '';
+            const nr = await api('PATCH', `/api/requirements/${r.id}`, patch); Object.assign(r, nr);
+          });
+        });
+        $('.x', tr).onclick = async () => { await api('DELETE', `/api/requirements/${r.id}`); b.requirements = b.requirements.filter((x) => x.id !== r.id); draw(); };
+        tb.append(tr);
+      }
+      $('.add-card', tbl).onclick = async () => {
+        const nr = await api('POST', `/api/boards/${b.id}/requirements`, { title: '…', category: cat });
+        b.requirements.push(nr); draw();
+        const inp = $(`tr[data-id="${nr.id}"] input[data-k=title]`, box); inp.select(); inp.focus();
+      };
+      box.append(tbl);
+    }
+  };
+  draw();
+  main.append(el);
+}
+
+// ------------------------------------------------------------------ AI view (context, assistant, MCP)
+async function renderAI(main) {
+  const b = S.board; const base = location.origin;
+  const el = h(`<div class="page">
+    <section class="panel"><h2>${esc(t('aiTitle'))}</h2><p class="hint">${esc(t('aiLead'))}</p></section>
+    <div class="two">
+      <section class="panel"><div class="panel-head"><h2>${esc(t('ctxTitle'))}</h2><span class="spacer"></span>
+        <button class="btn small" id="cCopy">${esc(t('copy'))}</button><a class="btn small" target="_blank" href="/api/boards/${b.id}/context.md">${esc(t('openNew'))}</a></div>
+        <pre class="code ctx" id="ctx">…</pre></section>
+      <section class="panel"><h2>${esc(t('assistant'))}</h2>
+        ${S.health.assistant ? `<div class="chat" id="chat"></div><div class="inline-add"><textarea class="inp" id="q" style="min-height:44px" placeholder="${esc(t('askPh'))}"></textarea><button class="btn primary" id="qGo">${esc(t('ask'))}</button></div>`
+          : `<p class="hint">${esc(t('assistantOff'))}</p>`}
+        <h2 style="margin-top:22px">${esc(t('mcpTitle'))}</h2><p class="hint">${esc(t('mcpLead'))}</p>
+        <p class="lbl">Claude Code</p><pre class="code">claude mcp add --transport http system-kanban ${esc(base)}/mcp${S.health.auth ? ' \\\n  --header "Authorization: Bearer &lt;token&gt;"' : ''}</pre>
+        <p class="lbl">Claude Desktop (claude_desktop_config.json)</p><pre class="code">"system-kanban": {
+  "command": "python",
+  "args": ["&lt;path&gt;/system-kanban/mcp_stdio.py"],
+  "env": {"SK_URL": "${esc(base)}"${S.health.auth ? ', "SK_ACCESS_TOKEN": "&lt;token&gt;"' : ''}}
+}</pre>
+        <p class="lbl">${esc(t('mcpTools'))}</p><p class="tools">get_project_context · search_cards · get_card · list_requirements · create_card · update_card · add_iteration · move_card · add_subsystem · add_requirement · update_project_context</p>
+      </section></div></div>`);
+  main.append(el);
+  const ctx = await fetch(`/api/boards/${b.id}/context.md`).then((r) => r.text());
+  $('#ctx', el).textContent = ctx;
+  $('#cCopy', el).onclick = async () => { try { await navigator.clipboard.writeText(ctx); toast(t('copied')); } catch (e) { const r = document.createRange(); r.selectNodeContents($('#ctx', el)); getSelection().removeAllRanges(); getSelection().addRange(r); } };
+  if (!S.health.assistant) return;
+  const chat = $('#chat', el);
+  const drawChat = () => { chat.innerHTML = S.chat.map((m) => `<div class="msg ${m.role}">${m.role === 'assistant' ? mdToHtml(m.content) : esc(m.content)}</div>`).join(''); chat.scrollTop = 1e9; };
+  drawChat();
+  const send = async () => {
+    const q = $('#q', el).value.trim(); if (!q) return;
+    const history = S.chat.slice(); S.chat.push({ role: 'user', content: q }); $('#q', el).value = '';
+    S.chat.push({ role: 'assistant', content: t('thinking') }); drawChat();
+    try { const r = await api('POST', `/api/boards/${b.id}/assistant`, { question: q, history }); S.chat[S.chat.length - 1].content = r.answer; }
+    catch (e) { S.chat[S.chat.length - 1].content = '⚠ ' + e.message; }
+    drawChat();
+  };
+  $('#qGo', el).onclick = send;
+  $('#q', el).onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
 }
 
 // ------------------------------------------------------------------ drawer (card detail)
@@ -466,9 +609,13 @@ function queueSave(id, patch, now = false) {
 }
 
 function refreshBoardOnly() {
-  const scroll = [$('#main').scrollLeft, $('#main').scrollTop];
-  const main = $('#main'); main.innerHTML = '';
-  if (S.view === 'tasks') renderTasks(main); else if (S.view === 'docs') renderDocs(main); else renderSystem(main);
+  const main = $('#main');
+  if (['project', 'ai'].includes(S.view) && main.contains(document.activeElement) && document.activeElement !== main) return;
+  const scroll = [main.scrollLeft, main.scrollTop];
+  main.innerHTML = '';
+  if (S.view === 'tasks') renderTasks(main); else if (S.view === 'docs') renderDocs(main);
+  else if (S.view === 'project') renderProject(main);
+  else if (S.view === 'ai') renderAI(main); else renderSystem(main);
   [main.scrollLeft, main.scrollTop] = scroll; updateStats(); renderFilters();
 }
 
@@ -686,12 +833,17 @@ function dlgColumn(col) {
 }
 
 function dlgImport() {
-  dialog(`<h2>${esc(t('importBoard'))}</h2><p class="lead">${esc(t('importBoardSub'))}</p>
-    <input type="file" id="impFile" accept="application/json,.json">
+  dialog(`<h2>${esc(t('importBoard'))}</h2><p class="lead">${esc(t('importLead2'))}</p>
+    <input type="file" id="impFile" accept="application/json,.json,application/zip,.zip">
     <div class="actions"><button class="btn" data-close>${esc(t('cancel'))}</button></div>`,
   (dl, close) => {
     $('#impFile', dl).onchange = async (e) => {
-      const txt = await e.target.files[0].text();
+      const file = e.target.files[0];
+      if (/\.zip$/i.test(file.name)) {
+        const fd = new FormData(); fd.append('file', file);
+        const b = await api('POST', '/api/import/zip', fd, true); close(); toast(t('importDone')); await loadBoards(); openBoard(b.id); return;
+      }
+      const txt = await file.text();
       let data; try { data = JSON.parse(txt); } catch (err) { toast('JSON?', true); return; }
       const b = await api('POST', '/api/import', data); close(); toast(t('importDone')); await loadBoards(); openBoard(b.id);
     };
@@ -756,8 +908,13 @@ function dlgBoard() {
     <div class="field"><label>${esc(t('boardName'))}</label><input id="bName" value="${esc(b.name)}"></div>
     <div class="field"><label>${esc(t('description'))}</label><textarea id="bDesc">${esc(b.description)}</textarea></div>
     <div class="field"><label>${esc(t('docLinkBoard'))}</label><input id="bDoc" value="${esc(b.doc_link)}" placeholder="https://…"></div>
+    <div class="field"><label>${esc(t('storage'))}</label><p class="muted" id="bStore" style="margin:0">…</p></div>
     <div class="actions"><button class="btn danger" id="bDel" style="margin-right:auto">${esc(t('deleteBoard'))}</button><button class="btn" data-close>${esc(t('cancel'))}</button><button class="btn primary" id="bGo">${esc(t('save'))}</button></div>`,
   (dl, close) => {
+    api('GET', '/api/storage').then((st) => {
+      const mb = (x) => `${(x / 1048576).toFixed(1)} MB`;
+      $('#bStore', dl).innerHTML = `${esc(t('storageLead'))}<br><code>${esc(st.data_dir)}</code><br>${st.upload_files} ${esc(t('attachments').split(' ')[0])} · ${mb(st.upload_bytes)} · DB ${mb(st.database_bytes)}`;
+    });
     $('#bGo', dl).onclick = async () => { await api('PATCH', `/api/boards/${b.id}`, { name: $('#bName', dl).value.trim() || b.name, description: $('#bDesc', dl).value, doc_link: $('#bDoc', dl).value.trim() }); close(); await loadBoards(); openBoard(b.id, true); };
     $('#bDel', dl).onclick = async () => { if (!confirm(t('confirmDeleteBoard'))) return; await api('DELETE', `/api/boards/${b.id}`); close(); localStorage.removeItem('sk.board'); S.board = null; history.replaceState(null, '', '/'); await loadBoards(); render(); };
   });
@@ -780,7 +937,7 @@ $('#moreBtn').onclick = (e) => {
   const id = S.board?.id;
   m.innerHTML = (S.board ? `<div class="label">Export</div>
     <a href="/api/boards/${id}/documentation.md">${esc(t('exportMd'))}</a><a href="/api/boards/${id}/documentation.html" target="_blank">${esc(t('exportHtml'))}</a>
-    <a href="/api/boards/${id}/export.csv">${esc(t('exportCsv'))}</a><a href="/api/boards/${id}/export.json">${esc(t('exportJson'))}</a><div class="sep"></div>
+    <a href="/api/boards/${id}/export.csv">${esc(t('exportCsv'))}</a><a href="/api/boards/${id}/export.json">${esc(t('exportJson'))}</a><a href="/api/boards/${id}/backup.zip">${esc(t('backupZip'))}</a><div class="sep"></div>
     <button data-a="tags">${esc(t('manageTags'))}</button><button data-a="int">${esc(t('integration'))}</button><button data-a="board">${esc(t('boardSettings'))}</button><div class="sep"></div>` : '') +
     `<button data-a="new">${esc(t('newBoardMenu'))}</button><button data-a="import">${esc(t('importMenu'))}</button><a href="/api/docs" target="_blank">REST API</a>`;
   m.hidden = !m.hidden;
@@ -817,6 +974,7 @@ setInterval(async () => {
 // ------------------------------------------------------------------ start
 (async () => {
   applyI18n();
+  try { S.health = await fetch('/api/health').then((r) => r.json()); } catch (e) { /* */ }
   await loadBoards();
   const id = currentBoardId();
   if (id && S.boards.some((b) => b.id === id)) await openBoard(id); else render();

@@ -4,12 +4,16 @@ services:
     image: system-kanban:latest
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "${SK_PORT:-8000}:8000"   # change the host port with SK_PORT=8080 docker compose up -d
     environment:
       # Optional shared access token. Leave empty if the tool runs behind a
       # reverse proxy that already handles sign-in (e.g. company SSO).
-      SK_ACCESS_TOKEN: ""
+      SK_ACCESS_TOKEN: "${SK_ACCESS_TOKEN:-}"
       SK_MAX_UPLOAD_MB: "50"
+      # Optional built-in assistant (OpenAI-compatible API, e.g. Ollama on the host)
+      SK_LLM_BASE_URL: "${SK_LLM_BASE_URL:-}"
+      SK_LLM_MODEL: "${SK_LLM_MODEL:-}"
+      SK_LLM_API_KEY: "${SK_LLM_API_KEY:-}"
     volumes:
       - kanban-data:/data
 volumes:

@@ -98,6 +98,23 @@ CREATE TABLE IF NOT EXISTS webhooks (
     active INTEGER NOT NULL DEFAULT 1,
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS requirements (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    board_id INTEGER NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
+    code TEXT NOT NULL DEFAULT '',
+    category TEXT NOT NULL DEFAULT 'technical',
+    title TEXT NOT NULL,
+    binding TEXT NOT NULL DEFAULT 'fixed',
+    value TEXT NOT NULL DEFAULT '',
+    priority TEXT NOT NULL DEFAULT 'medium',
+    criticality TEXT NOT NULL DEFAULT '',
+    stakeholder TEXT NOT NULL DEFAULT '',
+    note TEXT NOT NULL DEFAULT '',
+    fulfillment TEXT NOT NULL DEFAULT '',
+    position INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_cards_board ON cards(board_id);
 CREATE INDEX IF NOT EXISTS idx_cards_column ON cards(column_id);
 CREATE INDEX IF NOT EXISTS idx_activity_board ON activity(board_id, id);
@@ -122,29 +139,52 @@ def connect() -> sqlite3.Connection:
     return con
 
 
-_con = None
+_local = threading.local()
+_generation = [0]
+_schema_ready = [False]
+
+# columns added after the first release; created on start-up if missing
+MIGRATIONS = {
+    "boards": [("task_definition", "TEXT NOT NULL DEFAULT ''"), ("context_notes", "TEXT NOT NULL DEFAULT ''")],
+}
+
+
+def migrate(con: sqlite3.Connection) -> None:
+    for table, cols in MIGRATIONS.items():
+        have = {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
+        for name, ddl in cols:
+            if name not in have:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
+    con.commit()
 
 
 def get_con() -> sqlite3.Connection:
-    global _con
-    if _con is None:
-        _con = connect()
-        _con.executescript(SCHEMA)
-    return _con
+    """One connection per thread (SQLite in WAL mode allows concurrent readers)."""
+    con = getattr(_local, "con", None)
+    if con is None or getattr(_local, "gen", -1) != _generation[0]:
+        con = connect()
+        con.execute("PRAGMA busy_timeout = 5000")
+        with _lock:
+            if not _schema_ready[0]:
+                con.executescript(SCHEMA)
+                migrate(con)
+                _schema_ready[0] = True
+        _local.con, _local.gen = con, _generation[0]
+    return con
 
 
 def reset_for_tests(path: str, upload_dir: str) -> None:
     """Point the module at a fresh database (used by the test-suite)."""
-    global _con, DB_PATH, UPLOAD_DIR
-    if _con is not None:
-        _con.close()
-    _con = None
+    global DB_PATH, UPLOAD_DIR
     DB_PATH, UPLOAD_DIR = path, upload_dir
+    _generation[0] += 1
+    _schema_ready[0] = False
     get_con()
 
 
 @contextmanager
 def tx():
+    """Write transaction; writes are serialized by a process-wide lock."""
     con = get_con()
     with _lock:
         try:
@@ -153,6 +193,20 @@ def tx():
         except Exception:
             con.rollback()
             raise
+
+
+def storage_info() -> dict:
+    files = [os.path.join(UPLOAD_DIR, f) for f in os.listdir(UPLOAD_DIR)] if os.path.isdir(UPLOAD_DIR) else []
+    return {
+        "data_dir": os.path.abspath(os.path.dirname(DB_PATH)),
+        "database": os.path.abspath(DB_PATH),
+        "database_bytes": os.path.getsize(DB_PATH) if os.path.exists(DB_PATH) else 0,
+        "upload_dir": os.path.abspath(UPLOAD_DIR),
+        "upload_files": len(files),
+        "upload_bytes": sum(os.path.getsize(f) for f in files if os.path.isfile(f)),
+    }
+
+
 
 
 def row_to_card(row: sqlite3.Row) -> dict:

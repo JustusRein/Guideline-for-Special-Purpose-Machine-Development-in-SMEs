@@ -29,13 +29,13 @@ Every activity is modular and can be replaced by methods that already exist in a
 System-Kanban is a task board whose columns are the subsystems of the system structure. Tags carry the status, and every card documents
 its element from concept through iterations to the released version. The web application in
 [`software/system-kanban`](software/system-kanban) implements the full method, can be hosted inside a company network free of charge
-(Docker), and can be integrated into other systems through a REST API, webhooks, and exports. It was programmed by Claude (Anthropic)
+(Docker), and can be integrated into other systems and AI tools through a REST API, webhooks, exports, and an MCP server. It was programmed by Claude (Anthropic)
 as an exemplary implementation on behalf of the authors and has not yet been evaluated in an industrial project.
 
-```bash
-cd software/system-kanban
-docker compose up -d --build   # then open http://localhost:8000
-```
+Start on Windows with `software/system-kanban/start.bat`, on Linux/macOS with `software/system-kanban/start.sh`.
+The starter selects a free port and opens the browser. For server operation, use Docker (`docker compose up -d --build`).
+AI tools can be connected through the project context, a built-in assistant, and an MCP server; see the
+[software README](software/system-kanban/README.md).
 
 ## Citation
 
