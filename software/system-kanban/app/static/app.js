@@ -46,7 +46,7 @@ const I18N = {
     docLinkBoard: 'Link to the linked text document', print: 'Print / PDF', download: 'Download Markdown',
     taskViewHint: 'Cards with the tag “Task”, grouped by status.', noTasks: 'No cards with the tag “Task” yet.',
     overdue: 'overdue', noBoard: 'No board selected', filesTooLarge: 'Upload failed', importDone: 'Board imported', created: 'Board created',
-    in: 'in', shown: 'shown', of: 'of', open: 'Open',
+    in: 'in', shown: 'shown', of: 'of', open: 'Open', widen: 'Wide view',
     viewProject: 'Project', viewAI: 'AI',
     taskDef: 'Task definition', taskDefHint: 'Goal of the project (guideline activity B). Everyone works toward this goal.',
     taskDefPh: 'What is to be developed, for whom, and why?',
@@ -104,7 +104,7 @@ const I18N = {
     docLinkBoard: 'Link zum verlinkten Textdokument', print: 'Drucken / PDF', download: 'Markdown herunterladen',
     taskViewHint: 'Karten mit dem Tag „Task“, gruppiert nach Status.', noTasks: 'Noch keine Karten mit dem Tag „Task“.',
     overdue: 'überfällig', noBoard: 'Kein Board gewählt', filesTooLarge: 'Hochladen fehlgeschlagen', importDone: 'Board importiert', created: 'Board angelegt',
-    in: 'in', shown: 'angezeigt', of: 'von', open: 'Öffnen',
+    in: 'in', shown: 'angezeigt', of: 'von', open: 'Öffnen', widen: 'Breite Ansicht',
     viewProject: 'Projekt', viewAI: 'KI',
     taskDef: 'Aufgabenstellung', taskDefHint: 'Ziel des Projekts (Leitfaden-Aktivität B). Alle arbeiten auf dieses Ziel hin.',
     taskDefPh: 'Was soll für wen und warum entwickelt werden?',
@@ -121,7 +121,8 @@ const I18N = {
     importLead2: 'JSON-Export oder vollständige Sicherung (ZIP).', exampleHint: 'Beispiel',
   },
 };
-let lang = localStorage.getItem('sk.lang') || (navigator.language || 'en').slice(0, 2);
+// English is the default; German can be selected with the language button (stored per browser)
+let lang = localStorage.getItem('sk.lang') || 'en';
 if (!I18N[lang]) lang = 'en';
 const t = (k) => (I18N[lang][k] ?? I18N.en[k] ?? k);
 const STATUS = [['not_started', 'notStarted'], ['in_progress', 'inProgress'], ['completed', 'completed']];
@@ -251,7 +252,7 @@ function renderWelcome(main) {
     if (a === 'new') dlgNewBoard();
     if (a === 'import') dlgImport();
     if (a === 'example') {
-      const b = await api('POST', '/api/boards', { name: 'Example: Enclosure for an additive manufacturing test cell', template: 'example', language: 'en' });
+      const b = await api('POST', '/api/boards', { name: 'Enclosure for AM test cell', template: 'example', language: 'en' });
       await loadBoards(); openBoard(b.id);
     }
     const row = e.target.closest('.brow'); if (row) openBoard(+row.dataset.id);
@@ -287,8 +288,10 @@ function cardEl(c, opts = {}) {
   const done = c.checklist.filter((i) => i.done).length;
   const overdue = c.due_date && c.status !== 'completed' && c.due_date < today();
   const kindLabel = c.kind === 'overall' ? t('overallSystem') : c.kind === 'submodule' ? t('submodule') : '';
+  const cover = c.attachments.find((a) => a.mime.startsWith('image/'));
   const el = h(`<article class="card ${c.kind}${isRejected(c) ? ' rejected' : ''}" tabindex="0" draggable="true" data-id="${c.id}">
     ${PRIOS.indexOf(c.priority) >= 2 ? `<span class="prio ${c.priority}" title="${esc(t(c.priority))}"></span>` : ''}
+    ${cover ? `<img class="cover" src="/api/attachments/${cover.id}?inline=true" alt="" loading="lazy" draggable="false">` : ''}
     ${opts.subsys ? `<div class="subsys">${esc(colById(c.column_id)?.name)}</div>` : ''}
     ${kindLabel ? `<div class="kind">${esc(kindLabel)}</div>` : ''}
     <div class="title">${esc(c.title)}</div>
@@ -619,6 +622,9 @@ function refreshBoardOnly() {
   [main.scrollLeft, main.scrollTop] = scroll; updateStats(); renderFilters();
 }
 
+function autosize(el) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight + 2}px`; }
+function autosizeAll(root) { $$('textarea.auto', root).forEach(autosize); }
+
 function closeDrawer() {
   if (Object.keys(pending).length && S.openCard) { clearTimeout(saveTimer); queueSave(S.openCard, {}, true); }
   S.openCard = null; $('#drawer').classList.remove('open'); $('#drawer').setAttribute('aria-hidden', 'true'); $('#scrim').hidden = true;
@@ -632,10 +638,10 @@ function openDrawer(id) {
   d.innerHTML = `
     <div class="d-head">
       <div class="d-top"><span class="subsys">${esc(colById(c.column_id)?.name)}</span><span>#${c.id}</span><span class="spacer"></span>
-        <button class="btn small" id="dClose">${esc(t('close'))} ✕</button></div>
+        <button class="btn small" id="dWide" title="${esc(t('widen'))}">⤢</button><button class="btn small" id="dClose">${esc(t('close'))} ✕</button></div>
       <input class="d-title" id="fTitle" value="${esc(c.title)}" maxlength="300" aria-label="${esc(t('title'))}">
     </div>
-    <div class="d-body">
+    <div class="d-body"><div class="d-cols"><div class="d-col">
       <div class="grid2">
         <div class="field"><label>${esc(t('subsystem'))}</label><select id="fCol">${S.board.columns.map((x) => `<option value="${x.id}" ${x.id === c.column_id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
         <div class="field"><label>${esc(t('kind'))}</label><select id="fKind">${kindOpts.map(([v, l]) => `<option value="${v}" ${v === c.kind ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
@@ -647,15 +653,15 @@ function openDrawer(id) {
         <div class="field"><label>${esc(t('progress'))} <span id="progVal">${c.progress}%</span></label><input type="range" min="0" max="100" step="5" id="fProg" value="${c.progress}" style="padding:0;border:0"></div>
       </div>
       <div class="field section"><label>${esc(t('tags'))}</label><div class="tag-picker" id="fTags"></div></div>
-      <div class="field section"><label>${esc(t('summary'))}</label><textarea id="fSummary" style="min-height:56px">${esc(c.summary)}</textarea></div>
+      <div class="field section"><label>${esc(t('summary'))}</label><textarea id="fSummary" class="auto" rows="1" style="min-height:40px">${esc(c.summary)}</textarea></div>
 
       <div class="section"><h4><span class="n">1</span>${esc(t('concept'))}<span class="hint">${esc(t('conceptHint'))}</span></h4>
-        <div class="field"><textarea id="fConcept">${esc(c.concept)}</textarea></div></div>
+        <div class="field"><textarea id="fConcept" class="auto" rows="2" style="min-height:52px">${esc(c.concept)}</textarea></div></div>
       <div class="section"><h4><span class="n">2</span>${esc(t('iterations'))}<span class="hint">${esc(t('iterationsHint'))}</span></h4>
         <div class="timeline" id="fIter"></div>
-        <div class="inline-add" style="margin-top:10px"><textarea class="inp" id="newIter" style="min-height:44px" placeholder="${esc(t('iterationPh'))}"></textarea></div>
-        <div style="margin-top:6px"><button class="btn small" id="addIter">${esc(t('addIteration'))}</button></div></div>
-      <div class="section"><h4><span class="n">3</span>${esc(t('finalVersion'))}<span class="hint">${esc(t('finalVersionHint'))}</span></h4>
+        <div class="inline-add" style="margin-top:10px"><textarea class="inp auto" id="newIter" rows="1" style="min-height:36px" placeholder="${esc(t('iterationPh'))}"></textarea><button class="btn small" id="addIter">${esc(t('addIteration'))}</button></div></div>
+      </div><div class="d-col">
+      <div class="section first"><h4><span class="n">3</span>${esc(t('finalVersion'))}<span class="hint">${esc(t('finalVersionHint'))}</span></h4>
         <div id="fVers"></div><button class="btn small" id="addVer">${esc(t('addVersion'))}</button></div>
       <div class="section"><h4>${esc(t('checklist'))}</h4><div id="fCheck"></div>
         <div class="inline-add"><input class="inp" id="newItem" placeholder="${esc(t('itemPh'))}"><button class="btn small" id="addItem">${esc(t('addItem'))}</button></div></div>
@@ -664,8 +670,8 @@ function openDrawer(id) {
         <div id="fLinks" style="margin-top:10px"></div>
         <div class="inline-add"><input class="inp" id="linkLabel" placeholder="${esc(t('linkLabel'))}" style="max-width:160px"><input class="inp" id="linkUrl" placeholder="${esc(t('linkUrl'))}"><button class="btn small" id="addLink">${esc(t('addLink'))}</button></div>
         <div class="field" style="margin-top:12px"><label>${esc(t('docLink'))}</label><input id="fDoc" value="${esc(c.doc_link)}" placeholder="https://…"></div></div>
-      <div class="section"><h4>${esc(t('activity'))}</h4><div class="activity" id="fAct"></div></div>
-    </div>
+      <div class="section" id="actSec" hidden><h4>${esc(t('activity'))}</h4><div class="activity" id="fAct"></div></div>
+    </div></div></div>
     <div class="d-foot"><span id="saveState" class="saved">${esc(t('saved'))}</span><span class="spacer"></span><button class="btn small danger" id="dDel">${esc(t('deleteCard'))}</button></div>`;
   const card = () => S.board.cards.find((x) => x.id === id);
   const bind = (sel, key, conv = (v) => v, ev = 'input') => $(sel, d).addEventListener(ev, (e) => queueSave(id, { [key]: conv(e.target.value) }));
@@ -717,7 +723,7 @@ function openDrawer(id) {
   const drawVers = () => {
     const box = $('#fVers', d); box.innerHTML = '';
     card().versions.forEach((v, i) => {
-      const el = h(`<div class="version"><div class="vhead"><b>Version</b><input class="inp" value="${esc(v.version)}"><input type="date" class="inp" value="${esc(v.date || '')}" style="width:150px"><span class="spacer"></span><button class="btn small" title="${esc(t('del'))}">✕</button></div><textarea class="inp" style="min-height:60px">${esc(v.text)}</textarea></div>`);
+      const el = h(`<div class="version"><div class="vhead"><b>Version</b><input class="inp" value="${esc(v.version)}"><input type="date" class="inp" value="${esc(v.date || '')}" style="width:150px"><span class="spacer"></span><button class="btn small" title="${esc(t('del'))}">✕</button></div><textarea class="inp auto" rows="2" style="min-height:52px">${esc(v.text)}</textarea></div>`);
       const [ver, dt] = $$('input', el);
       ver.oninput = (e) => { card().versions[i].version = e.target.value; queueSave(id, { versions: card().versions }); };
       dt.onchange = (e) => { card().versions[i].date = e.target.value; queueSave(id, { versions: card().versions }); };
@@ -725,6 +731,7 @@ function openDrawer(id) {
       $('button', el).onclick = () => { card().versions.splice(i, 1); drawVers(); queueSave(id, { versions: card().versions }, true); };
       box.append(el);
     });
+    requestAnimationFrame(() => autosizeAll(box));
   };
   $('#addVer', d).onclick = () => {
     const vs = card().versions; const last = vs.length ? vs[vs.length - 1].version : '';
@@ -780,9 +787,15 @@ function openDrawer(id) {
   };
   // activity
   api('GET', `/api/boards/${S.board.id}/activity?card_id=${id}&limit=30`).then((rows) => {
+    $('#actSec', d).hidden = !rows.length;
     $('#fAct', d).innerHTML = rows.map((r) => `<div>${esc(r.at.slice(0, 16).replace('T', ' '))} · ${esc(r.actor || '–')} · ${esc(r.action)} ${esc(r.detail)}</div>`).join('');
   });
   drawTags(); drawIter(); drawVers(); drawCheck(); drawFiles();
+  const dr = $('#drawer');
+  dr.classList.toggle('wide', localStorage.getItem('sk.wide') === '1');
+  $('#dWide', d).onclick = () => { dr.classList.toggle('wide'); localStorage.setItem('sk.wide', dr.classList.contains('wide') ? '1' : '0'); setTimeout(() => autosizeAll(d), 220); };
+  d.addEventListener('input', (e) => { if (e.target.matches('textarea.auto')) autosize(e.target); });
+  requestAnimationFrame(() => autosizeAll(d)); setTimeout(() => autosizeAll(d), 260);
   $('#drawer').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#scrim').hidden = false;
 }
 
@@ -803,7 +816,7 @@ function dlgNewBoard() {
       <label class="choice"><input type="radio" name="tpl" value="empty"><div><b>${esc(t('tplEmpty'))}</b><span>${esc(t('tplEmptySub'))}</span></div></label></div>
     <div class="field"><label>${esc(t('subsystems'))}</label><textarea id="nbSubs" placeholder="${esc(t('subsystemsHint'))}"></textarea></div>
     <div class="field"><label>${esc(t('description'))}</label><input id="nbDesc"></div>
-    <div class="field"><label>${esc(t('language'))}</label><select id="nbLang"><option value="en" ${lang === 'en' ? 'selected' : ''}>English</option><option value="de" ${lang === 'de' ? 'selected' : ''}>Deutsch</option></select></div>
+    <div class="field"><label>${esc(t('language'))}</label><select id="nbLang"><option value="en" selected>English</option><option value="de">Deutsch</option></select></div>
     <div class="actions"><button class="btn" data-close>${esc(t('cancel'))}</button><button class="btn primary" id="nbGo">${esc(t('create'))}</button></div>`,
   (dl, close) => {
     $('#nbGo', dl).onclick = async () => {

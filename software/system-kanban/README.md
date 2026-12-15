@@ -29,6 +29,9 @@ network at no cost, and can be integrated into other systems through a REST API,
 | Template board (E.8) | Board templates: guideline template, empty board, filled example |
 | Export as table | CSV (Excel), JSON, complete backup as ZIP including all files, import of JSON and ZIP |
 
+The user interface is in **English by default**; German can be selected with the language button (*EN/DE*) and is remembered per browser.
+The built-in **example project** is the enclosure of an additive manufacturing test cell from the guideline (with CAD images).
+
 Additional features: **AI integration** (project context, built-in assistant, MCP server for AI tools), full-text search, filter by
 person, history of every change, drag & drop of cards and columns, automatic refresh when colleagues change the board,
 English and German user interface, light and dark mode.

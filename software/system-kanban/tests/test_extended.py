@@ -42,19 +42,19 @@ def test_requirements_numbering_and_context(client):
 
 def test_zip_backup_roundtrip_with_files(client):
     b = example(client)
-    assert b["task_definition"] and len(b["requirements"]) == 7
-    cid = next(c["id"] for c in b["cards"] if c["title"] == "Walls for enclosure")
+    assert b["task_definition"] and len(b["requirements"]) == 8
+    cid = next(c["id"] for c in b["cards"] if c["title"] == "Walls for m-enclosure")
     client.post(f"/api/cards/{cid}/attachments", files={"file": ("wall.step", b"ISO-10303-21;", "application/step")})
     z = client.get(f"/api/boards/{b['id']}/backup.zip").content
     names = zipfile.ZipFile(io.BytesIO(z)).namelist()
     assert "board.json" in names and "documentation.md" in names and any(n.endswith("wall.step") for n in names)
     nb = client.post("/api/import/zip", files={"file": ("b.zip", z, "application/zip")}).json()
-    walls = next(c for c in nb["cards"] if c["title"] == "Walls for enclosure")
-    assert walls["attachments"][0]["filename"] == "wall.step"
-    assert client.get(f"/api/attachments/{walls['attachments'][0]['id']}").content == b"ISO-10303-21;"
-    assert len(nb["requirements"]) == 7 and nb["task_definition"] == b["task_definition"]
+    walls = next(c for c in nb["cards"] if c["title"] == "Walls for m-enclosure")
+    step = next(a for a in walls["attachments"] if a["filename"] == "wall.step")
+    assert client.get(f"/api/attachments/{step['id']}").content == b"ISO-10303-21;"
+    assert len(nb["requirements"]) == 8 and nb["task_definition"] == b["task_definition"]
     st = client.get("/api/storage").json()
-    assert st["upload_files"] == 2
+    assert st["upload_files"] == 22
 
 
 def rpc(client, method, params=None, i=1):
@@ -71,8 +71,8 @@ def test_mcp_tools(client):
     tools = {t["name"] for t in rpc(client, "tools/list")["result"]["tools"]}
     assert {"get_project_context", "create_card", "add_iteration", "add_requirement"} <= tools
     call = lambda n, a: rpc(client, "tools/call", {"name": n, "arguments": a})["result"]
-    assert "Subsystem: Door" in call("get_project_context", {"board_id": b["id"]})["content"][0]["text"]
-    res = call("create_card", {"board_id": b["id"], "subsystem": "door", "title": "Door seal", "concept": "Silicone seal",
+    assert "Subsystem: Enclosure door" in call("get_project_context", {"board_id": b["id"]})["content"][0]["text"]
+    res = call("create_card", {"board_id": b["id"], "subsystem": "enclosure door", "title": "Door seal", "concept": "Silicone seal",
                                "checklist": ["Select profile"]})
     assert not res["isError"] and "Created card" in res["content"][0]["text"]
     card = next(c for c in client.get(f"/api/boards/{b['id']}").json()["cards"] if c["title"] == "Door seal")
@@ -83,7 +83,7 @@ def test_mcp_tools(client):
     c = client.get(f"/api/cards/{card['id']}").json()
     assert c["status"] == "completed" and c["checklist"][0]["done"] and c["versions"][0]["text"] == "EPDM seal" and len(c["tags"]) == 2
     assert call("create_card", {"board_id": b["id"], "subsystem": "Roof", "title": "x"})["isError"] is True
-    assert "Added requirement 5" in call("add_requirement", {"board_id": b["id"], "title": "Noise", "value": "< 60 dB"})["content"][0]["text"]
+    assert "Added requirement 6" in call("add_requirement", {"board_id": b["id"], "title": "Noise", "value": "< 60 dB"})["content"][0]["text"]
     acts = client.get(f"/api/boards/{b['id']}/activity", params={"card_id": card["id"]}).json()
     assert acts[0]["actor"] == "AI assistant (MCP)"
     res = rpc(client, "resources/read", {"uri": f"systemkanban://boards/{b['id']}/context"})
@@ -111,7 +111,7 @@ def test_assistant_with_openai_compatible_server(client, monkeypatch):
     monkeypatch.setenv("SK_LLM_MODEL", "test-model")
     r = client.post(f"/api/boards/{b['id']}/assistant", json={"question": "What is open?", "history": [{"role": "user", "content": "hi"}]})
     assert r.json()["answer"] == "The door seal is open."
-    assert seen["body"]["model"] == "test-model" and "Subsystem: Door" in seen["body"]["messages"][0]["content"]
+    assert seen["body"]["model"] == "test-model" and "Subsystem: Enclosure door" in seen["body"]["messages"][0]["content"]
     assert client.get("/api/health").json()["assistant"] is True
     srv.shutdown()
 

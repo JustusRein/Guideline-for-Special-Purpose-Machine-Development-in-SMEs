@@ -65,62 +65,83 @@ def tag_rows(lang: str):
         yield {"key": t[0], "color": t[1], "name": t[2 + i], "description": t[4 + i], "position": pos}
 
 
+# Example board: enclosure of an additive manufacturing (3D printing) test cell.
+# Data from the exemplary development process at the authors' institute that is used as the example in the
+# guideline (Fig. E.2 and E.4). It was not developed with the guideline and only illustrates the structure.
+# Dates are relative to the day the example board is created ("d+7" = in 7 days, "d-3" = 3 days ago).
+MM, RV, JR = "M. Mühlfeit", "R. Vieira", "J. Rein"
+
 EXAMPLE = {
-    "name": "Example: Enclosure for an additive manufacturing test cell",
-    "description": "Exemplary board based on the example used in the guideline. It was not developed with the guideline and only illustrates the structure.",
-    "task_definition": "Develop an enclosure for a 3D printer in an additive manufacturing test cell. The enclosure keeps the temperature "
-                       "inside constant, protects the surroundings from particles, and allows sensors to be mounted flexibly for experiments.",
-    "context_notes": "Prototype for a research test cell. Parts are manufactured in-house where possible (3D printing, sheet metal).",
+    "name": "Enclosure for AM test cell",
+    "description": "Example project: enclosure of an additive manufacturing (3D printing) test cell. Taken from an exemplary "
+                   "development process; it was not developed with the guideline and only illustrates the structure.",
+    "task_definition": "Develop an enclosure for an additive manufacturing test cell. The enclosure separates the 3D printer "
+                       "(AM machine) and its electronics from the surroundings, keeps the printing area at a stable temperature, "
+                       "and allows sensors and cables to be mounted flexibly for experiments. A door gives access for maintenance.",
+    "context_notes": "Research test cell at the institute. Parts are made in-house where possible (3D printing, laser cutting). "
+                     "Responsible persons: MM (enclosures and door), RV (frames, motor unit), JR (electronics).",
     "requirements": [
         # category, title, binding, value, priority, criticality, stakeholder, note
-        ("non_technical", "Timeframe", "fixed", "Operational by end of March", "high", "medium", "Management", ""),
-        ("non_technical", "Material costs", "desired", "< 2,000 €", "medium", "low", "Management", ""),
-        ("non_technical", "Documentation", "fixed", "System-Kanban with linked documentation", "medium", "low", "Design", ""),
-        ("technical", "Inside temperature", "fixed", "50 °C ± 2 K", "high", "high", "Research", "Walls must withstand 50 °C permanently."),
-        ("technical", "Sensor mounting", "fixed", "Grid on all walls", "high", "medium", "Research", ""),
-        ("technical", "Access for maintenance", "desired", "Door ≥ 600 mm wide", "medium", "high", "Operation", "Door size affects the frame."),
-        ("technical", "Particle filter", "fixed", "Filter class H13", "high", "medium", "Safety", ""),
+        ("non_technical", "Timeframe", "fixed", "Test cell operational after 6 weeks", "high", "medium", "Management", ""),
+        ("non_technical", "Material costs", "desired", "< 1,500 €", "medium", "low", "Management", ""),
+        ("non_technical", "Documentation", "fixed", "System-Kanban with documented cards", "medium", "low", "Design", ""),
+        ("technical", "Heat resistance of the walls", "fixed", "≥ 30 °C permanently", "high", "high", "Research", "Material selection: PETG or ASA."),
+        ("technical", "Sensor mounting", "fixed", "Grid on walls and floor", "high", "medium", "Research", ""),
+        ("technical", "Cable management", "desired", "Cables routed along the grid", "medium", "low", "Research", ""),
+        ("technical", "Separate electronics enclosure", "fixed", "Electronics outside the printing area", "high", "medium", "Safety", ""),
+        ("technical", "Access for maintenance", "fixed", "Door module with motorized opening", "medium", "high", "Operation", "Door size affects the frame."),
     ],
     "columns": [
         ("Enclosure for AM test cell", True, [
-            {"title": "Enclosure for AM test cell", "kind": "overall", "tags": ["submodule", "complete_assembly"],
-             "summary": "Enclosure that keeps a 3D printer at a constant temperature and allows sensors to be mounted flexibly.",
-             "concept": "Closed, heat-resistant enclosure with good access for maintenance and a flexible grid for sensors."},
-            {"title": "Turntable", "tags": ["task", "testing"], "status": "in_progress", "progress": 70,
-             "summary": "Rotating base plate for access from all sides."},
+            {"title": "Enclosure for AM test cell", "kind": "overall", "tags": ["complete_assembly", "submodule"],
+             "status": "not_started", "due_date": "d+35", "assignees": [MM, RV, JR], "image": "enclosure-am-test-cell.png",
+             "summary": "Complete enclosure of the test cell, consisting of the enclosure for the AM machine, the enclosure for the electronics, and the door.",
+             "concept": "Modular enclosure: one enclosure each for the AM machine and the electronics, joined by a common frame, with a motorized door module."},
         ]),
-        ("Walls", False, [
-            {"title": "Walls", "kind": "submodule", "tags": ["submodule"], "summary": "Side walls, rear wall, and floor of the enclosure."},
-            {"title": "Walls for enclosure", "tags": ["task", "waiting_parts"], "status": "in_progress", "progress": 80,
-             "priority": "high", "assignees": ["A. Developer"],
-             "concept": "Heat-resistant walls (50 °C) with a flexible grid for mounting sensors.",
+        ("Enclosure for AM machine", False, [
+            {"title": "Enclosure for AM machine", "kind": "submodule", "tags": ["submodule", "testing"], "status": "in_progress",
+             "progress": 80, "due_date": "d-3", "assignees": [MM, JR], "image": "enclosure-am-machine.png",
+             "summary": "Enclosure around the 3D printer with frame and walls; currently being tested."},
+            {"title": "Frame for m-enclosure", "tags": ["task"], "status": "completed", "progress": 100, "priority": "high",
+             "assignees": [RV], "image": "frame-m-enclosure.png",
+             "concept": "Stiff frame made of aluminium profiles that carries the walls of the machine enclosure.",
+             "versions": [{"version": "1.0", "date": "d-30", "text": "Frame made of 20 × 20 mm aluminium profiles."}]},
+            {"title": "Walls for m-enclosure", "tags": ["task"], "status": "completed", "progress": 100, "priority": "high",
+             "assignees": [MM, RV], "start_date": "d-40", "due_date": "d-31", "image": "walls-m-enclosure.png",
+             "concept": "Heat-resistant (30 °C) walls with a flexible grid for sensor mounting and cable management.",
              "iterations": [
-                 {"date": "2026-01-12", "author": "A. Developer", "text": "Ideas: PETG or ABS filament; grid system for walls and floor."},
-                 {"date": "2026-01-20", "author": "A. Developer", "text": "Test print of a wall segment in PETG: sufficiently stiff, no warping."},
+                 {"date": "d-38", "author": MM, "text": "Ideas: PETG or ASA filament; Multiboard (multiboard.io) grid system for the walls and floor; self-designed grid for the walls and floor."},
+                 {"date": "d-35", "author": RV, "text": "Test print of a floor tile with the Multiboard grid: not rigid enough for the floor."},
              ],
-             "versions": [{"version": "1.0", "date": "2026-02-02",
-                           "text": "Walls printed from PETG with an integrated mounting grid. Floor panels designed separately, because the grid alone was not stiff enough."}],
-             "checklist": [{"text": "Design wall segments", "done": True}, {"text": "Print test segment", "done": True},
-                           {"text": "Order filament", "done": True}, {"text": "Assemble walls", "done": False}]},
-            {"title": "Floor panels", "tags": ["task"], "status": "not_started", "priority": "medium"},
+             "versions": [{"version": "1.0", "date": "d-32",
+                           "text": "PETG filament. Multiboard grid used for the walls, because mounting systems already exist for most of the sensors. "
+                                   "Self-designed floor panels, because the Multiboard tiles are not rigid enough."}],
+             "checklist": [{"text": t, "done": True} for t in ("Design walls", "Design floor", "Design wall mounting",
+                                                                "Design floor mounting", "Manufacture walls and mountings",
+                                                                "Manufacture floor and mountings")],
+             "links": [{"label": "FEA results", "url": "file:///projects/am-test-cell/walls-m-enclosure/fea/"},
+                       {"label": "Manufacturing G-code files", "url": "file:///projects/am-test-cell/walls-m-enclosure/gcode/"},
+                       {"label": "CAD files", "url": "file:///projects/am-test-cell/walls-m-enclosure/cad/"},
+                       {"label": "Technical drawings", "url": "file:///projects/am-test-cell/walls-m-enclosure/drawings/"}]},
         ]),
-        ("Door", False, [
-            {"title": "Door", "kind": "submodule", "tags": ["submodule"], "summary": "Front door with window and hinge."},
-            {"title": "Hinge and lock", "tags": ["task", "waiting_approval"], "status": "in_progress", "progress": 90},
-            {"title": "Acrylic window", "tags": ["task", "discuss"], "status": "not_started"},
-            {"title": "Sliding door concept", "tags": ["rejected"], "status": "completed",
-             "concept": "Sliding door to save space in front of the cell.",
-             "versions": [{"version": "–", "date": "2026-01-15", "text": "Rejected: not enough space for the rail at the side of the cell."}]},
+        ("Enclosure for electronics", False, [
+            {"title": "Enclosure for electronics", "kind": "submodule", "tags": ["submodule", "on_hold"], "status": "not_started",
+             "due_date": "d+21", "assignees": [JR], "image": "enclosure-electronics.png",
+             "summary": "Separate enclosure for power supply and controller; on hold until the machine enclosure is tested."},
+            {"title": "Frame for e-enclosure", "tags": ["task", "waiting_approval"], "status": "in_progress", "progress": 90,
+             "due_date": "d+5", "assignees": [JR], "image": "frame-e-enclosure.png",
+             "concept": "Frame with a grid floor for mounting the electronic components."},
+            {"title": "Walls for e-enclosure", "tags": ["task"], "status": "not_started", "due_date": "d+14", "assignees": [JR],
+             "image": "walls-e-enclosure.png", "concept": "Closed walls with openings for cables and ventilation."},
         ]),
-        ("Ventilation", False, [
-            {"title": "Ventilation", "kind": "submodule", "tags": ["submodule"], "summary": "Keeps the temperature constant and removes particles."},
-            {"title": "Fan and filter", "tags": ["task"], "status": "not_started", "priority": "high"},
-            {"title": "Temperature control", "tags": ["task", "on_hold"], "status": "not_started"},
-        ]),
-        ("Electrical cabinet", False, [
-            {"title": "Electrical cabinet", "kind": "submodule", "tags": ["submodule"], "summary": "Power supply, controller, and sensor connections."},
-            {"title": "Wiring diagram", "tags": ["task"], "status": "completed", "progress": 100},
-            {"title": "Sensor connections", "tags": ["task"], "status": "in_progress", "progress": 30},
+        ("Enclosure door", False, [
+            {"title": "Enclosure door", "kind": "submodule", "tags": ["submodule"], "status": "in_progress", "progress": 50,
+             "due_date": "d+10", "assignees": [MM], "image": "enclosure-door.png",
+             "summary": "Motorized door module that gives access to the test cell."},
+            {"title": "Motor unit", "tags": ["task"], "status": "completed", "progress": 100, "assignees": [RV, MM],
+             "image": "motor-unit.png", "concept": "Motor unit that moves the chain link door module."},
+            {"title": "Chain link door module", "tags": ["task"], "status": "completed", "progress": 100, "assignees": [MM],
+             "image": "chain-link-door-module.png", "concept": "Flexible door made of chain links that can be rolled up."},
         ]),
     ],
 }

@@ -272,6 +272,47 @@ def tag_ids_by_key(con, board_id):
     return {r["key"]: r["id"] for r in con.execute("SELECT id, key FROM tags WHERE board_id=?", (board_id,)) if r["key"]}
 
 
+EXAMPLE_DIR = os.path.join(os.path.dirname(__file__), "example")
+
+
+def _rel_date(v):
+    """'d+7' -> date 7 days from today (keeps the example board current)."""
+    from datetime import date, timedelta
+    if isinstance(v, str) and v[:2] in ("d+", "d-"):
+        return (date.today() + timedelta(days=int(v[1:]))).isoformat()
+    return v
+
+
+def _build_example(con, bid, keys, who, ts):
+    con.execute("UPDATE boards SET task_definition=?, context_notes=? WHERE id=?",
+                (EXAMPLE["task_definition"], EXAMPLE["context_notes"], bid))
+    counters = {"technical": 0, "non_technical": 0}
+    for pos, (cat, title, binding, value, prio, crit, stake, note) in enumerate(EXAMPLE["requirements"]):
+        counters[cat] += 1
+        code = chr(64 + counters[cat]) if cat == "non_technical" else str(counters[cat])
+        con.execute(f"INSERT INTO requirements(board_id, {', '.join(REQ_FIELDS)}, position, created_at, updated_at) "
+                    f"VALUES (?, {', '.join('?' * len(REQ_FIELDS))}, ?, ?, ?)",
+                    (bid, code, cat, title, binding, value, prio, crit, stake, note, "", pos, ts, ts))
+    os.makedirs(db.UPLOAD_DIR, exist_ok=True)
+    for col_name, overall, cards in EXAMPLE["columns"]:
+        col = insert_column(con, bid, col_name, overall)
+        for c in cards:
+            c = dict(c)
+            for k in ("start_date", "due_date"):
+                c[k] = _rel_date(c.get(k, ""))
+            c["iterations"] = [{**i, "date": _rel_date(i["date"])} for i in c.get("iterations", [])]
+            c["versions"] = [{**v, "date": _rel_date(v["date"])} for v in c.get("versions", [])]
+            cid = insert_card(con, bid, col, c, [keys[k] for k in c.get("tags", []) if k in keys])
+            img = c.get("image")
+            if img and os.path.exists(os.path.join(EXAMPLE_DIR, img)):
+                stored = uuid.uuid4().hex
+                with open(os.path.join(EXAMPLE_DIR, img), "rb") as src, open(os.path.join(db.UPLOAD_DIR, stored), "wb") as dst:
+                    data = src.read()
+                    dst.write(data)
+                con.execute("INSERT INTO attachments(card_id, filename, stored_name, mime, size, uploaded_by, uploaded_at) VALUES (?,?,?,?,?,?,?)",
+                            (cid, f"CAD image {img}", stored, "image/png", len(data), who, ts))
+
+
 def build_board(con, body: BoardIn, who: str) -> int:
     lang = body.language if body.language in TEXT else "en"
     tx = TEXT[lang]
@@ -286,19 +327,7 @@ def build_board(con, body: BoardIn, who: str) -> int:
                     (bid, t["key"], t["name"], t["color"], t["description"], t["position"]))
     keys = tag_ids_by_key(con, bid)
     if body.template == "example":
-        con.execute("UPDATE boards SET task_definition=?, context_notes=? WHERE id=?",
-                    (EXAMPLE["task_definition"], EXAMPLE["context_notes"], bid))
-        counters = {"technical": 0, "non_technical": 0}
-        for pos, (cat, title, binding, value, prio, crit, stake, note) in enumerate(EXAMPLE["requirements"]):
-            counters[cat] += 1
-            code = chr(64 + counters[cat]) if cat == "non_technical" else str(counters[cat])
-            con.execute(f"INSERT INTO requirements(board_id, {', '.join(REQ_FIELDS)}, position, created_at, updated_at) "
-                        f"VALUES (?, {', '.join('?' * len(REQ_FIELDS))}, ?, ?, ?)",
-                        (bid, code, cat, title, binding, value, prio, crit, stake, note, "", pos, ts, ts))
-        for col_name, overall, cards in EXAMPLE["columns"]:
-            col = insert_column(con, bid, col_name, overall)
-            for c in cards:
-                insert_card(con, bid, col, c, [keys[k] for k in c.get("tags", []) if k in keys])
+        _build_example(con, bid, keys, who, ts)
     elif body.template == "guideline":
         col = insert_column(con, bid, name, True)
         insert_card(con, bid, col, {"title": name, "kind": "overall", "summary": tx["overall_summary"],

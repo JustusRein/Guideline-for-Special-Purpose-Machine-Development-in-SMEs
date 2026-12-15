@@ -106,8 +106,8 @@ def test_export_import_roundtrip(client):
     assert r.status_code == 201
     nb = r.json()
     assert len(nb["cards"]) == len(b["cards"]) and len(nb["columns"]) == len(b["columns"])
-    walls = next(c for c in nb["cards"] if c["title"] == "Walls for enclosure")
-    assert walls["checklist"] and walls["iterations"] and len(walls["tags"]) == 2
+    walls = next(c for c in nb["cards"] if c["title"] == "Walls for m-enclosure")
+    assert walls["checklist"] and walls["iterations"] and len(walls["tags"]) == 1 and len(walls["links"]) == 4
 
 
 def test_access_token(monkeypatch, client):
