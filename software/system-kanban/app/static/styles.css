@@ -292,3 +292,6 @@ textarea.auto { resize: none; overflow: hidden; }
 .brand, .views button, .picker-btn { white-space: nowrap; }
 .search { flex: 0 1 230px; min-width: 120px; }
 .search input { width: 100%; min-width: 0; }
+
+.brand img { background: #fff; border-radius: 8px; padding: 1px; }
+.login-card img { align-self: center; }
