@@ -6,7 +6,7 @@ documentation method.
 
 | Folder | Content |
 | --- | --- |
-| [`guideline/`](guideline) | Guideline, version 3, in English and German (Word) |
+| [`guideline/`](guideline) | Guideline, version 3, in English and German (PDF to read, Word to adapt) |
 | [`questionnaire/`](questionnaire) | Questionnaire for the evaluation of version 3, in English and German |
 | [`software/system-kanban/`](software/system-kanban) | System-Kanban web application (prototype, MIT License) |
 
