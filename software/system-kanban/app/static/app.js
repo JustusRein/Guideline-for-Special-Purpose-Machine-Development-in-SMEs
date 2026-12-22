@@ -10,7 +10,7 @@ const I18N = {
     welcomeTitle: 'Plan tasks along the system structure', welcomeLead: 'System-Kanban combines the system structure of a machine with task planning and documentation. Columns are the subsystems, tags show the status, and every card documents its element from concept to released version.',
     newBoard: 'New board', newBoardSub: 'Start from the guideline template and enter the subsystems of your system structure.',
     exampleBoard: 'Example board', exampleBoardSub: 'Explore a filled example: enclosure for an additive manufacturing test cell.',
-    importBoard: 'Import', importBoardSub: 'Load a board from a System-Kanban JSON export or ZIP backup (e.g. the example in examples/).',
+    importBoard: 'Import', importBoardSub: 'Load a board from a JSON export or ZIP backup (e.g. the example in examples/).',
     yourBoards: 'Your boards', cards: 'cards', columns: 'columns',
     ex1t: 'Columns = subsystems', ex1: 'Derived from the system structure. The leftmost column is the overall system.',
     ex2t: 'Tags = status', ex2: 'Filter by “Task” for the classic Kanban view, or use the task view.',
@@ -40,7 +40,7 @@ const I18N = {
     deleteBoard: 'Delete board', confirmDeleteBoard: 'Delete the whole board with all cards and files? This cannot be undone.',
     yourName: 'Your name', yourNameLead: 'Shown in the history and in iteration entries. Stored only in this browser.',
     tagsLead: 'Tags assign cards to groups. The defaults follow the guideline.', newTag: 'New tag',
-    apiLead: 'System-Kanban can be integrated into other systems through its REST API, webhooks, and exports.',
+    apiLead: 'The tool can be integrated into other systems through its REST API, webhooks, and exports.',
     apiDocs: 'Interactive API documentation', aiContext: 'Project context for AI assistants (Markdown)', webhooks: 'Webhooks',
     webhookLead: 'Each change (card created, updated, moved, …) is sent as JSON via POST.', addWebhook: 'Add webhook', secretPh: 'Secret (optional, HMAC-SHA256)',
     docLinkBoard: 'Link to the linked text document', print: 'Print / PDF', download: 'Download Markdown',
@@ -69,7 +69,7 @@ const I18N = {
     welcomeTitle: 'Aufgaben entlang der Systemstruktur planen', welcomeLead: 'System-Kanban verbindet die Systemstruktur einer Maschine mit Aufgabenplanung und Dokumentation. Spalten sind die Subsysteme, Tags zeigen den Status, und jede Karte dokumentiert ihr Element vom Konzept bis zur freigegebenen Version.',
     newBoard: 'Neues Board', newBoardSub: 'Mit der Vorlage aus dem Leitfaden starten und die Subsysteme der Systemstruktur eintragen.',
     exampleBoard: 'Beispiel-Board', exampleBoardSub: 'Ein ausgefülltes Beispiel ansehen: Gehäuse einer Prüfzelle für additive Fertigung.',
-    importBoard: 'Importieren', importBoardSub: 'Ein Board aus einem System-Kanban-JSON-Export oder einer ZIP-Sicherung laden (z. B. das Beispiel in examples/).',
+    importBoard: 'Importieren', importBoardSub: 'Ein Board aus einem JSON-Export oder einer ZIP-Sicherung laden (z. B. das Beispiel in examples/).',
     yourBoards: 'Ihre Boards', cards: 'Karten', columns: 'Spalten',
     ex1t: 'Spalten = Subsysteme', ex1: 'Abgeleitet aus der Systemstruktur. Ganz links steht das Gesamtsystem.',
     ex2t: 'Tags = Status', ex2: 'Nach „Task“ filtern ergibt die klassische Kanban-Ansicht – oder die Aufgabenansicht nutzen.',
@@ -99,7 +99,7 @@ const I18N = {
     deleteBoard: 'Board löschen', confirmDeleteBoard: 'Das ganze Board mit allen Karten und Dateien löschen? Das kann nicht rückgängig gemacht werden.',
     yourName: 'Ihr Name', yourNameLead: 'Erscheint im Verlauf und in Iterationseinträgen. Wird nur in diesem Browser gespeichert.',
     tagsLead: 'Tags ordnen Karten Gruppen zu. Die Vorgaben folgen dem Leitfaden.', newTag: 'Neues Tag',
-    apiLead: 'System-Kanban lässt sich über REST-API, Webhooks und Exporte in andere Systeme einbinden.',
+    apiLead: 'Das Werkzeug lässt sich über REST-API, Webhooks und Exporte in andere Systeme einbinden.',
     apiDocs: 'Interaktive API-Dokumentation', aiContext: 'Projektkontext für KI-Assistenten (Markdown)', webhooks: 'Webhooks',
     webhookLead: 'Jede Änderung (Karte angelegt, geändert, verschoben, …) wird als JSON per POST gesendet.', addWebhook: 'Webhook hinzufügen', secretPh: 'Secret (optional, HMAC-SHA256)',
     docLinkBoard: 'Link zum verlinkten Textdokument', print: 'Drucken / PDF', download: 'Markdown herunterladen',
@@ -128,7 +128,7 @@ const I18N = {
     welcomeTitle: 'Planejar tarefas ao longo da estrutura do sistema', welcomeLead: 'O System-Kanban combina a estrutura do sistema de uma máquina com o planejamento de tarefas e a documentação. As colunas são os subsistemas, as tags mostram o status e cada cartão documenta seu elemento do conceito até a versão liberada.',
     newBoard: 'Novo quadro', newBoardSub: 'Comece com o modelo do guia e informe os subsistemas da estrutura do sistema.',
     exampleBoard: 'Quadro de exemplo', exampleBoardSub: 'Explore um exemplo preenchido: invólucro de uma célula de teste de manufatura aditiva.',
-    importBoard: 'Importar', importBoardSub: 'Carregue um quadro a partir de uma exportação JSON ou de um backup ZIP do System-Kanban (por exemplo, o exemplo em examples/).',
+    importBoard: 'Importar', importBoardSub: 'Carregue um quadro a partir de uma exportação JSON ou de um backup ZIP (por exemplo, o exemplo em examples/).',
     yourBoards: 'Seus quadros', cards: 'cartões', columns: 'colunas',
     ex1t: 'Colunas = subsistemas', ex1: 'Derivadas da estrutura do sistema. A coluna mais à esquerda é o sistema completo.',
     ex2t: 'Tags = status', ex2: 'Filtre por “Tarefa” para a visão Kanban clássica ou use a visão de tarefas.',
@@ -158,7 +158,7 @@ const I18N = {
     deleteBoard: 'Excluir quadro', confirmDeleteBoard: 'Excluir o quadro inteiro com todos os cartões e arquivos? Isso não pode ser desfeito.',
     yourName: 'Seu nome', yourNameLead: 'Aparece no histórico e nos registros de iteração. Armazenado apenas neste navegador.',
     tagsLead: 'As tags atribuem cartões a grupos. Os padrões seguem o guia.', newTag: 'Nova tag',
-    apiLead: 'O System-Kanban pode ser integrado a outros sistemas por meio da API REST, de webhooks e de exportações.',
+    apiLead: 'A ferramenta pode ser integrada a outros sistemas por meio da API REST, de webhooks e de exportações.',
     apiDocs: 'Documentação interativa da API', aiContext: 'Contexto do projeto para assistentes de IA (Markdown)', webhooks: 'Webhooks',
     webhookLead: 'Cada alteração (cartão criado, alterado, movido, …) é enviada como JSON via POST.', addWebhook: 'Adicionar webhook', secretPh: 'Segredo (opcional, HMAC-SHA256)',
     docLinkBoard: 'Link para o documento de texto vinculado', print: 'Imprimir / PDF', download: 'Baixar Markdown',
@@ -185,6 +185,7 @@ const I18N = {
 // ------------------------------------------------------------------ i18n: guideline activities A–F (added with version 3 of the guideline)
 const I18N_ACT = {
   en: {
+    appName: 'Methodical Development', appSub: 'with System-Kanban',
     viewGuide: 'Guide', viewIdeas: 'A Ideas', viewProject: 'B Requirements', viewFunctions: 'C Functions', viewStructure: 'D Structure',
     viewSystem: 'E System-Kanban', viewCustom: 'F Customize',
     welcomeTitle: 'Develop special-purpose machines with the guideline',
@@ -220,7 +221,7 @@ const I18N_ACT = {
     companyTemplate: 'Company template', exampleName: 'Enclosure for AM test cell',
   },
   de: {
-    viewGuide: 'Leitfaden', viewIdeas: 'A Ideen', viewProject: 'B Anforderungen', viewFunctions: 'C Funktionen', viewStructure: 'D Struktur',
+    appName: 'Methodische Entwicklung', appSub: 'mit System-Kanban', viewGuide: 'Leitfaden', viewIdeas: 'A Ideen', viewProject: 'B Anforderungen', viewFunctions: 'C Funktionen', viewStructure: 'D Struktur',
     viewSystem: 'E System-Kanban', viewCustom: 'F Anpassen',
     welcomeTitle: 'Sondermaschinen mit dem Leitfaden entwickeln',
     welcomeLead: 'Dieses Werkzeug setzt den Leitfaden für die Entwicklung von Sondermaschinen in KMU um: Ideenfindung (A), Aufgabe und Anforderungen (B), Funktionsanalyse (C), Systemstruktur (D) sowie Aufgabenplanung und Dokumentation mit dem System-Kanban (E), anpassbar an das eigene Unternehmen (F). Spalten sind die Subsysteme, Tags zeigen den Status, und jede Karte dokumentiert ihr Element vom Konzept bis zur freigegebenen Version.',
@@ -255,6 +256,7 @@ const I18N_ACT = {
     companyTemplate: 'Unternehmensvorlage', exampleName: 'Gehäuse für AM-Prüfstand',
   },
   pt: {
+    appName: 'Desenvolvimento Metódico', appSub: 'com System-Kanban',
     viewGuide: 'Guia', viewIdeas: 'A Ideias', viewProject: 'B Requisitos', viewFunctions: 'C Funções', viewStructure: 'D Estrutura',
     viewSystem: 'E System-Kanban', viewCustom: 'F Personalizar',
     welcomeTitle: 'Desenvolver máquinas especiais com o guia',
@@ -358,6 +360,7 @@ function applyI18n() {
   $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   $$('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   $('#langBtn').textContent = lang.toUpperCase();
+  document.title = `${t('appName')} · System-Kanban`;
   $('#userInitials').textContent = S.user ? initials(S.user) : '?';
   $('#userBtn').title = S.user || t('yourName');
 }

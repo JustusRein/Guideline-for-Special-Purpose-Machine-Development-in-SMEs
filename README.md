@@ -1,8 +1,8 @@
 # Guideline for the Development of Special-Purpose Machines in SMEs
 
 This repository contains the guideline for the development of special-purpose machines in small and medium-sized enterprises (SMEs)
-and **System-Kanban**, an open-source reference implementation of its task-planning and
-documentation method.
+and **Methodical Development with System-Kanban**, an open-source project tool that implements the whole guideline,
+including its task-planning and documentation method, the System-Kanban.
 
 | Folder | Content |
 | --- | --- |
@@ -51,7 +51,7 @@ created on the first start and is also available as backups in English, German, 
 
 ## Citation
 
-If you use the guideline or System-Kanban, please cite the associated article (reference will be added after publication).
+If you use the guideline or the software, please cite the associated article (reference will be added after publication).
 
 ## License
 

@@ -1,7 +1,8 @@
-# System-Kanban – open-source reference implementation
+# Methodical Development with System-Kanban
 
-System-Kanban is the task board of the *Guideline for the Development of Special-Purpose Machines in SMEs*.
-Its columns are the **subsystems of the system structure**, **tags** carry the status, and every **card documents its element**
+*Methodical Development* (German *Methodische Entwicklung*, Portuguese *Desenvolvimento Metódico*) is an open-source
+project tool that implements all activities of the *Guideline for the Development of Special-Purpose Machines in SMEs*.
+Its core is the **System-Kanban**, the task board of the guideline. Its columns are the **subsystems of the system structure**, **tags** carry the status, and every **card documents its element**
 from concept through iterations to the released version (Version 1.0).
 
 This tool is a **prototype** of a free project management tool for small development teams (MIT License). It implements all
@@ -17,7 +18,7 @@ webhooks, and exports.
 
 ## Features
 
-| Guideline | In System-Kanban |
+| Guideline | In the software |
 | --- | --- |
 | Introduction, process model, V-model, all chapters | **Guide view**: summaries of all chapters (theory/task), phases, links to the complete guideline as PDF in three languages; every activity view shows the matching chapters |
 | A Idea generation | **Ideas view**: catalog of the creativity techniques with category, group size, time, result, strengths, weaknesses and instructions, filter by purpose; list of ideas with technique, function and status; an idea becomes a card with one click; **morphological box** with the functions of the function analysis |
@@ -69,7 +70,7 @@ The start script
 3. waits until the web API answers and opens the browser:
 
 ```
-  System-Kanban is running in Docker
+  the software is running in Docker
   Open:   http://localhost:28780
   API:    http://localhost:28780/api/docs
   MCP:    http://localhost:28780/mcp
@@ -121,7 +122,7 @@ or download *⋯ → Complete backup (ZIP with files)* per board. A ZIP backup c
 | `SK_LLM_MODEL` | *(empty)* | Model name, e.g. `llama3.1` |
 | `SK_LLM_API_KEY` | *(empty)* | API key, if the service needs one |
 
-For user accounts and single sign-on, run System-Kanban behind a reverse proxy of your company (e.g. OAuth2 Proxy, Authelia,
+For user accounts and single sign-on, run the software behind a reverse proxy of your company (e.g. OAuth2 Proxy, Authelia,
 or your existing SSO). The display name in the history is set by each user in the browser.
 Use HTTPS when the tool is reachable from outside a trusted network.
 
@@ -140,7 +141,7 @@ There are three ways to continue working with AI:
    SK_LLM_BASE_URL=http://host.docker.internal:11434/v1
    SK_LLM_MODEL=llama3.1
    ```
-3. **MCP server for AI tools.** System-Kanban provides a [Model Context Protocol](https://modelcontextprotocol.io) server at
+3. **MCP server for AI tools.** The software provides a [Model Context Protocol](https://modelcontextprotocol.io) server at
    `/mcp`. Connected tools can read the context and continue working on the board. Every change appears in the history as
    “AI assistant (MCP)”.
    * Claude Code: `claude mcp add --transport http system-kanban http://localhost:28780/mcp`
@@ -211,7 +212,8 @@ pytest -q
 
 ### Kurzbeschreibung (Deutsch)
 
-System-Kanban ist die Open-Source-Referenzimplementierung des System-Kanban aus dem Leitfaden zur Entwicklung von Sondermaschinen in KMU.
+*Methodische Entwicklung mit System-Kanban* ist ein Open-Source-Projektwerkzeug, das den Leitfaden zur Entwicklung von Sondermaschinen in KMU umsetzt.
+Im Kern steht das System-Kanban.
 Spalten sind die Subsysteme der Systemstruktur, Tags zeigen den Status, und jede Karte dokumentiert ihr Element vom Konzept über die
 Iterationen bis zur freigegebenen Version. Darüber hinaus setzt die Software alle Aktivitäten des Leitfadens um: Leitfadenansicht mit
 allen Kapiteln, Ideenfindung mit Katalog der Kreativitätstechniken und morphologischem Kasten (A), Aufgabenstellung, Checkliste und
