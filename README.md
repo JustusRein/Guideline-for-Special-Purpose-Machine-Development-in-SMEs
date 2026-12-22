@@ -1,13 +1,12 @@
 # Guideline for the Development of Special-Purpose Machines in SMEs
 
-This repository contains the guideline for the development of special-purpose machines in small and medium-sized enterprises (SMEs),
-the questionnaire used to evaluate it, and **System-Kanban**, an open-source reference implementation of its task-planning and
+This repository contains the guideline for the development of special-purpose machines in small and medium-sized enterprises (SMEs)
+and **System-Kanban**, an open-source reference implementation of its task-planning and
 documentation method.
 
 | Folder | Content |
 | --- | --- |
 | [`guideline/`](guideline) | Guideline, version 3, in English and German (PDF to read, Word to adapt) |
-| [`questionnaire/`](questionnaire) | Questionnaire for the evaluation of version 3, in English and German |
 | [`software/system-kanban/`](software/system-kanban) | System-Kanban web application (prototype, MIT License) |
 
 ## The guideline
