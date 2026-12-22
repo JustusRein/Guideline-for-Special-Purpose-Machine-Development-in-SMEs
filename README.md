@@ -6,8 +6,8 @@ documentation method.
 
 | Folder | Content |
 | --- | --- |
-| [`guideline/`](guideline) | Guideline, version 3, in English and German (PDF to read, Word to adapt) |
-| [`software/system-kanban/`](software/system-kanban) | System-Kanban web application (prototype, MIT License) |
+| [`guideline/`](guideline) | Guideline, version 3, in English, German, and Portuguese (Brazil) (PDF to read, Word to adapt) |
+| [`software/system-kanban/`](software/system-kanban) | Web application that implements the whole guideline with the System-Kanban (prototype, MIT License) |
 
 ## The guideline
 
@@ -27,7 +27,11 @@ Every activity is modular and can be replaced by methods that already exist in a
 
 System-Kanban is a task board whose columns are the subsystems of the system structure. Tags carry the status, and every card documents
 its element from concept through iterations to the released version. The web application in
-[`software/system-kanban`](software/system-kanban) implements the full method, can be hosted inside a company network free of charge
+[`software/system-kanban`](software/system-kanban) is a free prototype of a project management tool for small development teams. Besides
+the System-Kanban (E), it implements all other activities of the guideline with its texts and templates: idea generation with the
+creativity techniques and a morphological box (A), task definition, checklist and requirements list (B), function analysis (C),
+system structure with function assignment and interfaces (D), and customization with company templates (F). The user interface,
+the guideline texts, and the example are available in English, German, and Portuguese (Brazil). It can be hosted inside a company network free of charge
 (Docker), and can be integrated into other systems and AI tools through a REST API, webhooks, exports, and an MCP server. It was programmed by Claude (Anthropic)
 as an exemplary implementation on behalf of the authors and has not yet been evaluated in an industrial project.
 
@@ -38,9 +42,9 @@ AI tools can be connected through the project context, a built-in assistant, and
 
 ## Example: enclosure of a 3D printer test cell
 
-The software contains a complete example of a System-Kanban for one system: the enclosure of an additive manufacturing
-(3D printer) test cell with its subsystems, cards, task definition, and requirements list. It is created on the first start and is
-also available as backups in English and German. Screenshots and a description are in
+The software contains a complete example for one system: the enclosure of an additive manufacturing (3D printer) test cell with
+ideas, requirements, function tree, system structure with interfaces, and the System-Kanban with its subsystems and cards. It is
+created on the first start and is also available as backups in English, German, and Portuguese. Screenshots and a description are in
 [`software/system-kanban/examples`](software/system-kanban/examples).
 
 ![System-Kanban of the example project](software/system-kanban/examples/example-system-view.png)

@@ -122,8 +122,176 @@ const I18N = {
     mcpTools: 'Verfügbare Werkzeuge', backupZip: 'Vollständige Sicherung (ZIP mit Dateien)', storage: 'Speicher', storageLead: 'Datenbank und Dateien liegen auf dem Server in:',
     importLead2: 'JSON-Export oder vollständige Sicherung (ZIP).', exampleHint: 'Beispiel',
   },
+  pt: {
+    viewSystem: 'Visão do sistema', viewTasks: 'Visão de tarefas', viewDocs: 'Documentação', search: 'Buscar cartões',
+    allPeople: 'Todas as pessoas', hideRejected: 'Ocultar descartados', clearFilters: 'Limpar filtros',
+    welcomeTitle: 'Planejar tarefas ao longo da estrutura do sistema', welcomeLead: 'O System-Kanban combina a estrutura do sistema de uma máquina com o planejamento de tarefas e a documentação. As colunas são os subsistemas, as tags mostram o status e cada cartão documenta seu elemento do conceito até a versão liberada.',
+    newBoard: 'Novo quadro', newBoardSub: 'Comece com o modelo do guia e informe os subsistemas da estrutura do sistema.',
+    exampleBoard: 'Quadro de exemplo', exampleBoardSub: 'Explore um exemplo preenchido: invólucro de uma célula de teste de manufatura aditiva.',
+    importBoard: 'Importar', importBoardSub: 'Carregue um quadro a partir de uma exportação JSON ou de um backup ZIP do System-Kanban (por exemplo, o exemplo em examples/).',
+    yourBoards: 'Seus quadros', cards: 'cartões', columns: 'colunas',
+    ex1t: 'Colunas = subsistemas', ex1: 'Derivadas da estrutura do sistema. A coluna mais à esquerda é o sistema completo.',
+    ex2t: 'Tags = status', ex2: 'Filtre por “Tarefa” para a visão Kanban clássica ou use a visão de tarefas.',
+    ex3t: 'Cartões = documentação', ex3: 'Conceito → iterações → Versão 1.0, com lista de verificação, arquivos e links.',
+    overallSystem: 'Sistema completo', submodule: 'Submódulo', element: 'Elemento',
+    addCard: '+ Adicionar elemento', addColumn: '+ Adicionar subsistema', addColumnSub: 'Nova coluna com cartão de submódulo',
+    notStarted: 'Não iniciado', inProgress: 'Em andamento', completed: 'Concluído',
+    low: 'Baixa', medium: 'Média', high: 'Alta', urgent: 'Urgente',
+    title: 'Título', subsystem: 'Subsistema', kind: 'Tipo de cartão', status: 'Status', priority: 'Prioridade', progress: 'Progresso',
+    start: 'Início', due: 'Prazo', assignees: 'Responsáveis', assigneesHint: 'Nomes separados por vírgula', summary: 'Descrição curta',
+    docLink: 'Link para o capítulo da documentação', tags: 'Tags',
+    concept: 'Conceito', conceptHint: 'Ideia geral do elemento', iterations: 'Iterações', iterationsHint: 'Atualize ao final de cada dia de trabalho',
+    addIteration: 'Adicionar registro', iterationPh: 'O que foi tentado ou decidido, e por quê?',
+    finalVersion: 'Versão liberada', finalVersionHint: 'Comprada ou fabricada para a máquina final', addVersion: 'Adicionar versão',
+    checklist: 'Lista de verificação', addItem: 'Adicionar', itemPh: 'Novo item', attachments: 'Arquivos e links', drop: 'Solte arquivos aqui ou clique para enviar',
+    linkLabel: 'Rótulo', linkUrl: 'https://…', addLink: 'Adicionar link', activity: 'Histórico', saved: 'Salvo', saving: 'Salvando…',
+    deleteCard: 'Excluir cartão', confirmDeleteCard: 'Excluir este cartão e seus arquivos? Isso não pode ser desfeito.',
+    boardName: 'Nome do quadro', boardNamePh: 'por exemplo, Estação de montagem de tampas', description: 'Descrição', template: 'Modelo',
+    tplGuideline: 'Modelo do guia', tplGuidelineSub: 'Coluna do sistema completo, uma coluna com cartão de submódulo por subsistema, tags recomendadas.',
+    tplEmpty: 'Quadro vazio', tplEmptySub: 'Apenas a coluna do sistema completo e as tags recomendadas.',
+    subsystems: 'Subsistemas da estrutura do sistema', subsystemsHint: 'Um por linha, por exemplo Alimentador, Garra, Unidade de aparafusamento',
+    language: 'Idioma dos textos do modelo e das tags', create: 'Criar', cancel: 'Cancelar', save: 'Salvar', close: 'Fechar', del: 'Excluir',
+    columnName: 'Nome do subsistema', renameColumn: 'Renomear', deleteColumn: 'Excluir subsistema', confirmDeleteColumn: 'Excluir este subsistema com todos os seus cartões?',
+    moveLeft: 'Mover para a esquerda', moveRight: 'Mover para a direita',
+    exportMd: 'Documentação (Markdown)', exportHtml: 'Documentação (imprimir / PDF)', exportCsv: 'Tabela (CSV, Excel)', exportJson: 'Backup (JSON)',
+    manageTags: 'Gerenciar tags', integration: 'Integração e API', boardSettings: 'Configurações do quadro', newBoardMenu: 'Novo quadro…', importMenu: 'Importar quadro…',
+    deleteBoard: 'Excluir quadro', confirmDeleteBoard: 'Excluir o quadro inteiro com todos os cartões e arquivos? Isso não pode ser desfeito.',
+    yourName: 'Seu nome', yourNameLead: 'Aparece no histórico e nos registros de iteração. Armazenado apenas neste navegador.',
+    tagsLead: 'As tags atribuem cartões a grupos. Os padrões seguem o guia.', newTag: 'Nova tag',
+    apiLead: 'O System-Kanban pode ser integrado a outros sistemas por meio da API REST, de webhooks e de exportações.',
+    apiDocs: 'Documentação interativa da API', aiContext: 'Contexto do projeto para assistentes de IA (Markdown)', webhooks: 'Webhooks',
+    webhookLead: 'Cada alteração (cartão criado, alterado, movido, …) é enviada como JSON via POST.', addWebhook: 'Adicionar webhook', secretPh: 'Segredo (opcional, HMAC-SHA256)',
+    docLinkBoard: 'Link para o documento de texto vinculado', print: 'Imprimir / PDF', download: 'Baixar Markdown',
+    taskViewHint: 'Visão Kanban clássica: cartões com a tag “Tarefa”, agrupados por status.', noTasks: 'Ainda não há cartões com a tag “Tarefa”.',
+    allCardsHint: 'Visão Kanban clássica de todos os cartões, agrupados por status.', showAllCards: 'Mostrar todos os cartões', onHoldCol: 'Em espera', testingCol: 'Em teste', approvalCol: 'Aguardando aprovação',
+    overdue: 'atrasado', noBoard: 'Nenhum quadro selecionado', filesTooLarge: 'Falha no envio', importDone: 'Quadro importado', created: 'Quadro criado',
+    in: 'em', shown: 'exibidos', of: 'de', open: 'Abrir', widen: 'Visão ampla',
+    viewProject: 'Projeto', viewAI: 'IA',
+    taskDef: 'Definição da tarefa', taskDefHint: 'Objetivo do projeto (atividade B do guia). Todos trabalham em direção a esse objetivo.',
+    taskDefPh: 'O que deve ser desenvolvido, para quem e por quê?',
+    reqs: 'Requisitos', reqsHint: 'Requisitos não técnicos são numerados A, B, C …, requisitos técnicos 1, 2, 3 … (guia B.2).',
+    nonTech: 'Requisitos não técnicos', tech: 'Requisitos técnicos', addReq: '+ Adicionar requisito',
+    reqNo: 'Nº', reqTitle: 'Requisito', reqFD: 'F/D', reqValue: 'Valor', reqPrio: 'Prioridade', reqCrit: 'Criticidade', reqStake: 'Stakeholder', reqNote: 'Observação / atendimento',
+    fixed: 'F – fixo', desired: 'D – desejável', notes: 'Notas de contexto', notesHint: 'Condições de contorno, decisões, contatos – tudo o que um assistente ou um novo colega deve saber.',
+    aiTitle: 'Continuar trabalhando com IA', aiLead: 'O contexto do projeto reúne definição da tarefa, requisitos, funções, estrutura do sistema, trabalho em aberto e alterações recentes. Ferramentas de IA podem lê-lo e continuar trabalhando no quadro.',
+    ctxTitle: 'Contexto do projeto', copy: 'Copiar', copied: 'Copiado para a área de transferência', openNew: 'Abrir como texto',
+    assistant: 'Assistente do projeto', assistantOff: 'Nenhum modelo de linguagem configurado. Defina SK_LLM_BASE_URL e SK_LLM_MODEL (por exemplo, um servidor Ollama local) para ativar o assistente.',
+    askPh: 'Pergunte sobre o projeto, por exemplo “O que está em aberto no subsistema Porta?”', ask: 'Perguntar', thinking: 'Pensando…',
+    mcpTitle: 'Conectar ferramentas de IA (MCP)', mcpLead: 'Ferramentas de IA compatíveis com o Model Context Protocol (por exemplo, Claude Desktop, Claude Code) podem ler o contexto do projeto e criar cartões, documentar iterações e adicionar requisitos. Todas as alterações aparecem no histórico como “AI assistant (MCP)”.',
+    mcpTools: 'Ferramentas disponíveis', backupZip: 'Backup completo (ZIP com arquivos)', storage: 'Armazenamento', storageLead: 'Banco de dados e arquivos ficam no servidor em:',
+    importLead2: 'Exportação JSON ou backup completo (ZIP).', exampleHint: 'Exemplo',
+  },
 };
-// English is the default; German can be selected with the language button (stored per browser)
+// ------------------------------------------------------------------ i18n: guideline activities A–F (added with version 3 of the guideline)
+const I18N_ACT = {
+  en: {
+    viewGuide: 'Guide', viewIdeas: 'A Ideas', viewProject: 'B Requirements', viewFunctions: 'C Functions', viewStructure: 'D Structure',
+    viewSystem: 'E System-Kanban', viewCustom: 'F Customize',
+    welcomeTitle: 'Develop special-purpose machines with the guideline',
+    welcomeLead: 'This tool implements the guideline for the development of special-purpose machines in SMEs: idea generation (A), task and requirements (B), function analysis (C), system structure (D), and task planning and documentation with the System-Kanban (E), adaptable to your company (F). Columns are the subsystems, tags show the status, and every card documents its element from concept to released version.',
+    guideTitle: 'Guideline for the development of special-purpose machines', guideLead: 'Summaries of all chapters of the guideline. Open an activity to work on it in this tool.',
+    openActivity: 'Open activity', readGuideline: 'Complete guideline (PDF)', wordFiles: 'Word files to adapt the guideline are in the repository (folder guideline/).',
+    phase: 'Phase', guideHelp: 'Guideline', showHelp: 'Show guideline', hideHelp: 'Hide guideline', processModel: 'Process model',
+    techCatalog: 'Creativity techniques', allPurposes: 'All', group: 'Group size', time: 'Time required', result: 'Result',
+    strengths: 'Strengths', weaknesses: 'Weaknesses', category: 'Category', howTo: 'How to apply',
+    ideasTitle: 'Ideas', ideasHint: 'Collect ideas and solution principles, note the technique and the function they address, and mark them as selected or rejected. Selected ideas can be turned into cards of the System-Kanban.',
+    addIdea: '+ Add idea', ideaPh: 'New idea', technique: 'Technique', ideaStatus: 'Status', statusOpen: 'open', statusSelected: 'selected', statusRejected: 'rejected',
+    forFunction: 'Function', toCard: '→ Card', toCardDone: 'Card created', chooseSubsystem: 'Subsystem for the new card',
+    morphTitle: 'Morphological box', morphHint: 'Rows are subfunctions from the function analysis, cells are alternative partial solutions. Click a cell to choose it; the chosen cells form the overall solution.',
+    addRow: '+ Add function row', addOption: '+', optionPh: 'Partial solution', chooseFunction: 'Choose a function',
+    reqChecklist: 'Checklist for identifying requirements', reqChecklistHint: 'Go through the main headings and tick what you have considered. The checklist gives suggestions; you do not need to use all of it (guideline B.1).',
+    loadTypical: 'Load typical requirements', loadTypicalHint: 'Adds the sample list from the appendix of the guideline as a starting point (guideline F.2).', typicalLoaded: 'Typical requirements added',
+    funcTitle: 'Function analysis', funcHint: 'Start with the main function. Ask “How?” to add subfunctions and “Why?” to add a more abstract function above. Use active verbs (e.g. “separate caps”).',
+    addMain: '+ Main function', how: 'How?', howTitle: 'How is this function achieved? Add a subfunction', why: 'Why?', whyTitle: 'Why is this function needed? Add a more abstract function above',
+    mainFn: 'Main function', subFn: 'Subfunction', fnPh: 'Verb + object', notePh: 'Note', assignedTo: 'Subsystem', unassigned: 'not assigned',
+    confirmDeleteFn: 'Delete this function and its subfunctions?', noFunctions: 'No functions yet. Start with the main function of the system.',
+    structTitle: 'System structure', structHint: 'Divide the system into subsystems (modules) and assign the subfunctions to them. Every subsystem is a column of the System-Kanban.',
+    discipline: 'Discipline', disciplinePh: 'e.g. mechanics, electronics, software', assignedFns: 'Functions', assignFn: '+ Assign function',
+    modulesLbl: 'Elements (cards)', unassignedFns: 'Functions not yet assigned to a subsystem', allAssigned: 'All subfunctions are assigned to a subsystem.',
+    interfaces: 'Interfaces', ifHint: 'Coordinate the interfaces between the subsystems (mechanical, electrical, data). Consider positioning, tolerances, centering elements, and stops.',
+    addIf: '+ Add interface', ifType: 'Type', ifMech: 'mechanical', ifElec: 'electrical', ifData: 'data / signal', ifOther: 'other', ifDesc: 'Description',
+    diagram: 'Overview', openKanban: 'Open System-Kanban',
+    customTitle: 'Customize the guideline for your company', customLead: 'The guideline is a working document. Hide activities that your company covers with its own methods, choose the form of task allocation, and save boards as company templates.',
+    activitiesShown: 'Activities shown in this board', allocation: 'Task allocation', kanbanOpt: 'Kanban: tasks are taken individually', scrumbanOpt: 'Scrumban: tasks are assigned at the beginning of each sprint',
+    sprintWeeks: 'Sprint length (weeks)', wipLimit: 'WIP limit for cards in progress (0 = no limit)',
+    companyTpl: 'Company templates', companyTplLead: 'Save a board as template, e.g. a typical structure and set of requirements from earlier projects. New boards can then start from it.',
+    saveTpl: 'Save as company template', tplName: 'Template name', inclCards: 'Include element cards', tplSaved: 'Template saved', noTpl: 'No company templates yet.',
+    boardLang: 'Language of the board (documentation)', guidelineFiles: 'Guideline', wipOver: 'WIP limit exceeded', sprintInfo: 'Scrumban: sprints of {n} weeks. Assign the tasks at the beginning of each sprint.',
+    companyTemplate: 'Company template', exampleName: 'Enclosure for AM test cell',
+  },
+  de: {
+    viewGuide: 'Leitfaden', viewIdeas: 'A Ideen', viewProject: 'B Anforderungen', viewFunctions: 'C Funktionen', viewStructure: 'D Struktur',
+    viewSystem: 'E System-Kanban', viewCustom: 'F Anpassen',
+    welcomeTitle: 'Sondermaschinen mit dem Leitfaden entwickeln',
+    welcomeLead: 'Dieses Werkzeug setzt den Leitfaden für die Entwicklung von Sondermaschinen in KMU um: Ideenfindung (A), Aufgabe und Anforderungen (B), Funktionsanalyse (C), Systemstruktur (D) sowie Aufgabenplanung und Dokumentation mit dem System-Kanban (E), anpassbar an das eigene Unternehmen (F). Spalten sind die Subsysteme, Tags zeigen den Status, und jede Karte dokumentiert ihr Element vom Konzept bis zur freigegebenen Version.',
+    guideTitle: 'Leitfaden für die Entwicklung von Sondermaschinen', guideLead: 'Zusammenfassungen aller Kapitel des Leitfadens. Eine Aktivität öffnen, um sie in diesem Werkzeug zu bearbeiten.',
+    openActivity: 'Aktivität öffnen', readGuideline: 'Vollständiger Leitfaden (PDF)', wordFiles: 'Word-Dateien zum Anpassen des Leitfadens liegen im Repository (Ordner guideline/).',
+    phase: 'Phase', guideHelp: 'Leitfaden', showHelp: 'Leitfaden anzeigen', hideHelp: 'Leitfaden ausblenden', processModel: 'Prozessmodell',
+    techCatalog: 'Kreativitätstechniken', allPurposes: 'Alle', group: 'Gruppengröße', time: 'Zeitbedarf', result: 'Ergebnis',
+    strengths: 'Stärken', weaknesses: 'Schwächen', category: 'Kategorie', howTo: 'Anwendung',
+    ideasTitle: 'Ideen', ideasHint: 'Ideen und Lösungsprinzipien sammeln, Technik und betroffene Funktion notieren und als ausgewählt oder verworfen markieren. Ausgewählte Ideen können zu Karten des System-Kanban werden.',
+    addIdea: '+ Idee hinzufügen', ideaPh: 'Neue Idee', technique: 'Technik', ideaStatus: 'Status', statusOpen: 'offen', statusSelected: 'ausgewählt', statusRejected: 'verworfen',
+    forFunction: 'Funktion', toCard: '→ Karte', toCardDone: 'Karte angelegt', chooseSubsystem: 'Subsystem für die neue Karte',
+    morphTitle: 'Morphologischer Kasten', morphHint: 'Zeilen sind Teilfunktionen aus der Funktionsanalyse, Zellen alternative Teillösungen. Eine Zelle anklicken, um sie zu wählen; die gewählten Zellen bilden die Gesamtlösung.',
+    addRow: '+ Funktionszeile hinzufügen', addOption: '+', optionPh: 'Teillösung', chooseFunction: 'Funktion wählen',
+    reqChecklist: 'Checkliste zum Ermitteln von Anforderungen', reqChecklistHint: 'Die Hauptmerkmale durchgehen und abhaken, was berücksichtigt wurde. Die Checkliste gibt Anregungen; sie muss nicht vollständig genutzt werden (Leitfaden B.1).',
+    loadTypical: 'Typische Anforderungen laden', loadTypicalHint: 'Fügt die Beispielliste aus dem Anhang des Leitfadens als Ausgangspunkt hinzu (Leitfaden F.2).', typicalLoaded: 'Typische Anforderungen hinzugefügt',
+    funcTitle: 'Funktionsanalyse', funcHint: 'Mit der Hauptfunktion beginnen. „Wie?“ fragen, um Teilfunktionen zu ergänzen, und „Warum?“, um eine abstraktere Funktion darüber zu ergänzen. Aktive Verben verwenden (z. B. „Deckel vereinzeln“).',
+    addMain: '+ Hauptfunktion', how: 'Wie?', howTitle: 'Wie wird diese Funktion erreicht? Teilfunktion ergänzen', why: 'Warum?', whyTitle: 'Warum wird diese Funktion gebraucht? Abstraktere Funktion darüber ergänzen',
+    mainFn: 'Hauptfunktion', subFn: 'Teilfunktion', fnPh: 'Verb + Objekt', notePh: 'Anmerkung', assignedTo: 'Subsystem', unassigned: 'nicht zugeordnet',
+    confirmDeleteFn: 'Diese Funktion mit ihren Teilfunktionen löschen?', noFunctions: 'Noch keine Funktionen. Mit der Hauptfunktion des Systems beginnen.',
+    structTitle: 'Systemstruktur', structHint: 'Das System in Subsysteme (Module) gliedern und ihnen die Teilfunktionen zuordnen. Jedes Subsystem ist eine Spalte des System-Kanban.',
+    discipline: 'Disziplin', disciplinePh: 'z. B. Mechanik, Elektronik, Software', assignedFns: 'Funktionen', assignFn: '+ Funktion zuordnen',
+    modulesLbl: 'Elemente (Karten)', unassignedFns: 'Noch keinem Subsystem zugeordnete Funktionen', allAssigned: 'Alle Teilfunktionen sind einem Subsystem zugeordnet.',
+    interfaces: 'Schnittstellen', ifHint: 'Die Schnittstellen zwischen den Subsystemen abstimmen (mechanisch, elektrisch, Daten). Positionierung, Toleranzen, Zentrierelemente und Anschläge beachten.',
+    addIf: '+ Schnittstelle hinzufügen', ifType: 'Art', ifMech: 'mechanisch', ifElec: 'elektrisch', ifData: 'Daten / Signal', ifOther: 'sonstige', ifDesc: 'Beschreibung',
+    diagram: 'Übersicht', openKanban: 'System-Kanban öffnen',
+    customTitle: 'Leitfaden an das Unternehmen anpassen', customLead: 'Der Leitfaden ist ein Arbeitsdokument. Aktivitäten ausblenden, die das Unternehmen mit eigenen Methoden abdeckt, die Form der Aufgabenvergabe wählen und Boards als Unternehmensvorlagen speichern.',
+    activitiesShown: 'In diesem Board angezeigte Aktivitäten', allocation: 'Aufgabenvergabe', kanbanOpt: 'Kanban: Aufgaben werden eigenverantwortlich übernommen', scrumbanOpt: 'Scrumban: Aufgaben werden zu Beginn jedes Sprints verteilt',
+    sprintWeeks: 'Sprintlänge (Wochen)', wipLimit: 'WIP-Limit für Karten in Bearbeitung (0 = kein Limit)',
+    companyTpl: 'Unternehmensvorlagen', companyTplLead: 'Ein Board als Vorlage speichern, z. B. eine typische Struktur und typische Anforderungen aus früheren Projekten. Neue Boards können dann daraus starten.',
+    saveTpl: 'Als Unternehmensvorlage speichern', tplName: 'Name der Vorlage', inclCards: 'Elementkarten übernehmen', tplSaved: 'Vorlage gespeichert', noTpl: 'Noch keine Unternehmensvorlagen.',
+    boardLang: 'Sprache des Boards (Dokumentation)', guidelineFiles: 'Leitfaden', wipOver: 'WIP-Limit überschritten', sprintInfo: 'Scrumban: Sprints von {n} Wochen. Aufgaben zu Beginn jedes Sprints verteilen.',
+    companyTemplate: 'Unternehmensvorlage', exampleName: 'Gehäuse für AM-Prüfstand',
+  },
+  pt: {
+    viewGuide: 'Guia', viewIdeas: 'A Ideias', viewProject: 'B Requisitos', viewFunctions: 'C Funções', viewStructure: 'D Estrutura',
+    viewSystem: 'E System-Kanban', viewCustom: 'F Personalizar',
+    welcomeTitle: 'Desenvolver máquinas especiais com o guia',
+    welcomeLead: 'Esta ferramenta implementa o guia para o desenvolvimento de máquinas especiais em PMEs: geração de ideias (A), tarefa e requisitos (B), análise de funções (C), estrutura do sistema (D) e planejamento de tarefas e documentação com o System-Kanban (E), adaptável à sua empresa (F). As colunas são os subsistemas, as tags mostram o status e cada cartão documenta seu elemento do conceito até a versão liberada.',
+    guideTitle: 'Guia para o desenvolvimento de máquinas especiais', guideLead: 'Resumos de todos os capítulos do guia. Abra uma atividade para trabalhar nela nesta ferramenta.',
+    openActivity: 'Abrir atividade', readGuideline: 'Guia completo (PDF)', wordFiles: 'Os arquivos Word para adaptar o guia estão no repositório (pasta guideline/).',
+    phase: 'Fase', guideHelp: 'Guia', showHelp: 'Mostrar guia', hideHelp: 'Ocultar guia', processModel: 'Modelo de processo',
+    techCatalog: 'Técnicas de criatividade', allPurposes: 'Todas', group: 'Tamanho do grupo', time: 'Tempo necessário', result: 'Resultado',
+    strengths: 'Pontos fortes', weaknesses: 'Pontos fracos', category: 'Categoria', howTo: 'Como aplicar',
+    ideasTitle: 'Ideias', ideasHint: 'Reúna ideias e princípios de solução, anote a técnica e a função a que se referem e marque-as como selecionadas ou descartadas. Ideias selecionadas podem virar cartões do System-Kanban.',
+    addIdea: '+ Adicionar ideia', ideaPh: 'Nova ideia', technique: 'Técnica', ideaStatus: 'Status', statusOpen: 'aberta', statusSelected: 'selecionada', statusRejected: 'descartada',
+    forFunction: 'Função', toCard: '→ Cartão', toCardDone: 'Cartão criado', chooseSubsystem: 'Subsistema para o novo cartão',
+    morphTitle: 'Matriz morfológica', morphHint: 'As linhas são subfunções da análise de funções, as células são soluções parciais alternativas. Clique em uma célula para escolhê-la; as células escolhidas formam a solução global.',
+    addRow: '+ Adicionar linha de função', addOption: '+', optionPh: 'Solução parcial', chooseFunction: 'Escolha uma função',
+    reqChecklist: 'Lista de verificação para identificar requisitos', reqChecklistHint: 'Percorra os tópicos principais e marque o que foi considerado. A lista dá sugestões; não é preciso usá-la por completo (guia B.1).',
+    loadTypical: 'Carregar requisitos típicos', loadTypicalHint: 'Adiciona a lista de exemplo do anexo do guia como ponto de partida (guia F.2).', typicalLoaded: 'Requisitos típicos adicionados',
+    funcTitle: 'Análise de funções', funcHint: 'Comece pela função principal. Pergunte “Como?” para adicionar subfunções e “Por quê?” para adicionar uma função mais abstrata acima. Use verbos ativos (por exemplo, “separar tampas”).',
+    addMain: '+ Função principal', how: 'Como?', howTitle: 'Como esta função é realizada? Adicionar subfunção', why: 'Por quê?', whyTitle: 'Por que esta função é necessária? Adicionar uma função mais abstrata acima',
+    mainFn: 'Função principal', subFn: 'Subfunção', fnPh: 'Verbo + objeto', notePh: 'Observação', assignedTo: 'Subsistema', unassigned: 'não atribuída',
+    confirmDeleteFn: 'Excluir esta função e suas subfunções?', noFunctions: 'Ainda não há funções. Comece pela função principal do sistema.',
+    structTitle: 'Estrutura do sistema', structHint: 'Divida o sistema em subsistemas (módulos) e atribua a eles as subfunções. Cada subsistema é uma coluna do System-Kanban.',
+    discipline: 'Disciplina', disciplinePh: 'por exemplo mecânica, eletrônica, software', assignedFns: 'Funções', assignFn: '+ Atribuir função',
+    modulesLbl: 'Elementos (cartões)', unassignedFns: 'Funções ainda não atribuídas a um subsistema', allAssigned: 'Todas as subfunções estão atribuídas a um subsistema.',
+    interfaces: 'Interfaces', ifHint: 'Coordene as interfaces entre os subsistemas (mecânicas, elétricas, de dados). Considere posicionamento, tolerâncias, elementos de centralização e batentes.',
+    addIf: '+ Adicionar interface', ifType: 'Tipo', ifMech: 'mecânica', ifElec: 'elétrica', ifData: 'dados / sinal', ifOther: 'outra', ifDesc: 'Descrição',
+    diagram: 'Visão geral', openKanban: 'Abrir System-Kanban',
+    customTitle: 'Personalizar o guia para a sua empresa', customLead: 'O guia é um documento de trabalho. Oculte atividades que a empresa cobre com métodos próprios, escolha a forma de distribuição de tarefas e salve quadros como modelos da empresa.',
+    activitiesShown: 'Atividades exibidas neste quadro', allocation: 'Distribuição de tarefas', kanbanOpt: 'Kanban: as tarefas são assumidas individualmente', scrumbanOpt: 'Scrumban: as tarefas são distribuídas no início de cada sprint',
+    sprintWeeks: 'Duração do sprint (semanas)', wipLimit: 'Limite WIP para cartões em andamento (0 = sem limite)',
+    companyTpl: 'Modelos da empresa', companyTplLead: 'Salve um quadro como modelo, por exemplo uma estrutura típica e um conjunto de requisitos de projetos anteriores. Novos quadros podem então partir dele.',
+    saveTpl: 'Salvar como modelo da empresa', tplName: 'Nome do modelo', inclCards: 'Incluir cartões de elementos', tplSaved: 'Modelo salvo', noTpl: 'Ainda não há modelos da empresa.',
+    boardLang: 'Idioma do quadro (documentação)', guidelineFiles: 'Guia', wipOver: 'Limite WIP excedido', sprintInfo: 'Scrumban: sprints de {n} semanas. Distribua as tarefas no início de cada sprint.',
+    companyTemplate: 'Modelo da empresa', exampleName: 'Invólucro para célula de teste de MA',
+  },
+};
+for (const l of Object.keys(I18N_ACT)) Object.assign(I18N[l], I18N_ACT[l]);
+// English is the default; German and Portuguese can be selected with the language button (stored per browser)
 let lang = localStorage.getItem('sk.lang') || 'en';
 if (!I18N[lang]) lang = 'en';
 const t = (k) => (I18N[lang][k] ?? I18N.en[k] ?? k);
@@ -222,6 +390,7 @@ function currentBoardId() {
 function render() {
   applyI18n();
   $('#boardName').textContent = S.board ? S.board.name : t('noBoard');
+  applyViews();
   $$('#views button').forEach((b) => b.classList.toggle('active', b.dataset.view === S.view));
   $('#views').hidden = !S.board;
   $('#filterbar').hidden = !S.board || !['system', 'tasks'].includes(S.view);
@@ -229,12 +398,14 @@ function render() {
   main.innerHTML = '';
   if (!S.board) return renderWelcome(main);
   renderFilters();
-  if (S.view === 'tasks') renderTasks(main);
-  else if (S.view === 'docs') renderDocs(main);
-  else if (S.view === 'project') renderProject(main);
-  else if (S.view === 'ai') renderAI(main);
-  else renderSystem(main);
+  renderView(main);
   updateStats();
+}
+
+function renderView(main) {
+  const v = { tasks: renderTasks, docs: renderDocs, project: renderProject, ai: renderAI, guide: renderGuide, ideas: renderIdeas,
+    functions: renderFunctions, structure: renderStructure, custom: renderCustom }[S.view] || renderSystem;
+  v(main);
 }
 
 function renderWelcome(main) {
@@ -254,7 +425,7 @@ function renderWelcome(main) {
     if (a === 'new') dlgNewBoard();
     if (a === 'import') dlgImport();
     if (a === 'example') {
-      const b = await api('POST', '/api/boards', { name: 'Enclosure for AM test cell', template: 'example', language: 'en' });
+      const b = await api('POST', '/api/boards', { name: t('exampleName'), template: 'example', language: lang });
       await loadBoards(); openBoard(b.id);
     }
     const row = e.target.closest('.brow'); if (row) openBoard(+row.dataset.id);
@@ -458,13 +629,16 @@ function renderTasks(main) {
   const bar = h(`<div class="taskbar"><span class="muted">${esc(t(all ? 'allCardsHint' : 'taskViewHint'))}</span>
     <label class="check"><input type="checkbox" id="allCards" ${all ? 'checked' : ''}> ${esc(t('showAllCards'))}</label></div>`);
   $('#allCards', bar).onchange = (e) => { localStorage.setItem('sk.allCards', e.target.checked ? '1' : '0'); render(); };
+  const st = settings();
+  if (st.allocation === 'scrumban') bar.append(h(`<span class="sprint">${esc(t('sprintInfo').replace('{n}', st.sprint_weeks || 2))}</span>`));
   main.append(bar);
   const board = h(`<div class="board"></div>`);
   const flowTags = ['on_hold', 'testing', 'waiting_approval'].map(tagKey).filter(Boolean).map((x) => x.id);
   for (const col of FLOW) {
     if (col.tag && !tagKey(col.tag)) continue;
     const cards = pool.filter((c) => flowOf(c) === col.key).sort((a, b) => PRIOS.indexOf(b.priority) - PRIOS.indexOf(a.priority) || (a.due_date || '9').localeCompare(b.due_date || '9'));
-    const colEl = h(`<section class="column"><div class="col-head" style="cursor:default"><span class="bar"></span><h3>${esc(t(col.label))}</h3><span class="count">${cards.length}</span></div><div class="cards"></div></section>`);
+    const over = col.key === 'in_progress' && +st.wip_limit > 0 && cards.length > +st.wip_limit;
+    const colEl = h(`<section class="column${over ? ' wip-over' : ''}"><div class="col-head" style="cursor:default"><span class="bar"></span><h3>${esc(t(col.label))}</h3><span class="count" title="${over ? esc(t('wipOver')) : ''}">${cards.length}${col.key === 'in_progress' && +st.wip_limit > 0 ? ` / ${+st.wip_limit}` : ''}</span></div><div class="cards"></div></section>`);
     const list = $('.cards', colEl);
     cards.forEach((c) => list.append(cardEl(c, { subsys: true })));
     if (!pool.length && col.key === 'not_started') list.append(h(`<p class="muted" style="padding:6px">${esc(t('noTasks'))}</p>`));
@@ -523,22 +697,29 @@ async function renderDocs(main) {
 
 
 // ------------------------------------------------------------------ project view (task definition, requirements, notes)
-let boardTimer = null;
-function saveBoardField(field, value) {
-  S.board[field] = value;
-  clearTimeout(boardTimer);
-  boardTimer = setTimeout(async () => { const b = await api('PATCH', `/api/boards/${S.board.id}`, { [field]: value }); S.board.updated_at = b.updated_at; }, 600);
-}
+function saveBoardField(field, value) { saveAct(field, value); }
 
 function renderProject(main) {
   const b = S.board;
+  const g = G();
   const el = h(`<div class="page">
     <section class="panel"><h2>${esc(t('taskDef'))}</h2><p class="hint">${esc(t('taskDefHint'))}</p>
       <textarea class="inp big" id="pTask" placeholder="${esc(t('taskDefPh'))}">${esc(b.task_definition || '')}</textarea></section>
-    <section class="panel"><h2>${esc(t('reqs'))}</h2><p class="hint">${esc(t('reqsHint'))}</p><div id="reqs"></div></section>
+    <section class="panel"><h2>${esc(t('reqChecklist'))}</h2><p class="hint">${esc(t('reqChecklistHint'))}</p>
+      <div class="cl-grid">${g.checklist.map(([k, l, hint]) => `<label class="cl-item"><input type="checkbox" data-cl="${k}" ${b.req_checklist?.[k] ? 'checked' : ''}><span><b>${esc(l)}</b><small>${esc(hint)}</small></span></label>`).join('')}</div>
+      <p class="muted small">${esc(g.checklistSource)}</p></section>
+    <section class="panel"><div class="panel-head"><h2>${esc(t('reqs'))}</h2><span class="spacer"></span><button class="btn small" id="pTyp" title="${esc(t('loadTypicalHint'))}">${esc(t('loadTypical'))}</button></div><p class="hint">${esc(t('reqsHint'))}</p><div id="reqs"></div></section>
     <section class="panel"><h2>${esc(t('notes'))}</h2><p class="hint">${esc(t('notesHint'))}</p>
       <textarea class="inp big" id="pNotes">${esc(b.context_notes || '')}</textarea></section>
   </div>`);
+  el.prepend(helpBox('B'));
+  $$('[data-cl]', el).forEach((c) => { c.onchange = () => saveAct('req_checklist', { ...(b.req_checklist || {}), [c.dataset.cl]: c.checked }); });
+  $('#pTyp', el).onclick = async () => {
+    for (const [category, title, binding, value, priority, criticality, stakeholder] of g.typical) {
+      b.requirements.push(await api('POST', `/api/boards/${b.id}/requirements`, { category, title, binding, value, priority, criticality, stakeholder }));
+    }
+    toast(t('typicalLoaded')); draw();
+  };
   $('#pTask', el).oninput = (e) => saveBoardField('task_definition', e.target.value);
   $('#pNotes', el).oninput = (e) => saveBoardField('context_notes', e.target.value);
   const box = $('#reqs', el);
@@ -582,6 +763,311 @@ function renderProject(main) {
   };
   draw();
   main.append(el);
+}
+
+// ------------------------------------------------------------------ guideline content (guide.js) and activity views A, C, D, F
+const G = () => (window.GUIDE && (window.GUIDE[lang] || window.GUIDE.en)) || null;
+const uid = () => Math.random().toString(36).slice(2, 9);
+const ACT_VIEWS = { A: 'ideas', B: 'project', C: 'functions', D: 'structure', E: 'system' };
+const settings = () => ({ activities: {}, wip_limit: 0, allocation: 'kanban', sprint_weeks: 2, ...(S.board?.settings || {}) });
+const actOn = (k) => settings().activities?.[k] !== false;
+
+function helpBox(act) {
+  const g = G(); if (!g) return document.createTextNode('');
+  const a = g.activities[act];
+  const open = localStorage.getItem(`sk.help.${act}`) !== '0';
+  const el = h(`<details class="panel help" ${open ? 'open' : ''}><summary><span class="act-badge">${act}</span> ${esc(t('guideHelp'))}: ${esc(a.title)}</summary>
+    ${a.chapters.map((c) => `<div class="chap"><span class="ctype ${c.type}">${esc(c.type === 'theory' ? g.theory : g.task)}</span><b>${esc(c.title)}</b><p>${esc(c.text)}</p></div>`).join('')}
+    <p class="hint"><a href="/guideline/${esc(g.pdf)}" target="_blank">${esc(t('readGuideline'))} →</a></p></details>`);
+  el.addEventListener('toggle', () => localStorage.setItem(`sk.help.${act}`, el.open ? '1' : '0'));
+  return el;
+}
+
+function renderGuide(main) {
+  const g = G(); if (!g) return;
+  const page = h(`<div class="page"><section class="panel"><h2>${esc(t('guideTitle'))}</h2><p class="hint">${esc(t('guideLead'))}</p>
+    ${g.intro.map((p) => `<p>${esc(p)}</p>`).join('')}
+    <div class="phases">${g.phases.map((p, i) => `<span class="phase">${i + 1}. ${esc(p)}</span>`).join('<span class="arrow">→</span>')}</div>
+    <p><a class="btn small primary" href="/guideline/${esc(g.pdf)}" target="_blank">${esc(t('readGuideline'))}</a> <span class="muted">${esc(t('wordFiles'))}</span></p></section>
+    <div class="act-grid"></div></div>`);
+  const grid = $('.act-grid', page);
+  for (const [k, a] of Object.entries(g.activities)) {
+    const card = h(`<section class="panel act"><div class="panel-head"><span class="act-badge big">${k}</span><h2>${esc(a.title)}</h2></div>
+      <p class="muted">${esc(t('phase'))}: ${esc(a.phase)}</p>
+      ${a.chapters.map((c) => `<details class="chap"><summary><span class="ctype ${c.type}">${esc(c.type === 'theory' ? g.theory : g.task)}</span> ${esc(c.title)}</summary><p>${esc(c.text)}</p></details>`).join('')}
+      <button class="btn small" data-v="${a.view}">${esc(t('openActivity'))} →</button></section>`);
+    $('button', card).onclick = () => { S.view = a.view; localStorage.setItem('sk.view', S.view); render(); };
+    grid.append(card);
+  }
+  main.append(page);
+}
+
+// board JSON fields (ideas, functions, interfaces, morph, req_checklist, settings) are saved together, debounced
+let actTimer = null; const actPending = {};
+function saveAct(field, value, now = false) {
+  S.board[field] = value; actPending[field] = value;
+  clearTimeout(actTimer);
+  actTimer = setTimeout(async () => {
+    const patch = { ...actPending }; Object.keys(actPending).forEach((k) => delete actPending[k]);
+    const b = await api('PATCH', `/api/boards/${S.board.id}`, patch); S.board.updated_at = b.updated_at;
+  }, now ? 0 : 500);
+}
+const fnName = (id) => (S.board.functions || []).find((f) => f.id === id)?.name || '';
+const fnDepth = (f) => { let d = 0; let p = f.parent; const all = S.board.functions || []; while (p && d < 20) { d++; p = all.find((x) => x.id === p)?.parent; } return d; };
+function fnOrdered() {
+  const all = S.board.functions || []; const out = [];
+  const walk = (parent) => all.filter((f) => (f.parent || '') === parent).forEach((f) => { out.push(f); walk(f.id); });
+  walk(''); all.filter((f) => !out.includes(f)).forEach((f) => out.push(f));
+  return out;
+}
+const fnOptions = (sel, emptyLabel = '–') => `<option value="">${esc(emptyLabel)}</option>` + fnOrdered().map((f) => `<option value="${esc(f.id)}" ${f.id === sel ? 'selected' : ''}>${'  '.repeat(fnDepth(f))}${esc(f.name)}</option>`).join('');
+
+// ---- A: idea generation
+function renderIdeas(main) {
+  const g = G();
+  const page = h(`<div class="page"></div>`);
+  page.append(helpBox('A'));
+  // technique catalog
+  const purpose = localStorage.getItem('sk.techPurpose') || '';
+  const cat = h(`<section class="panel"><h2>${esc(t('techCatalog'))}</h2>
+    <div class="chips" id="tp"><button class="chip${purpose ? '' : ' on'}" data-p="">${esc(t('allPurposes'))}</button>${Object.entries(g.purposes).map(([k, v]) => `<button class="chip${purpose === k ? ' on' : ''}" data-p="${k}">${esc(v)}</button>`).join('')}</div>
+    <div class="tech-grid">${g.techniques.filter((x) => !purpose || x.purposes.includes(purpose)).map((x) => `<details class="tech"><summary><b>${esc(x.name)}</b><span class="muted">${esc(x.purposes.map((p) => g.purposes[p]).join(', '))} · ${esc(g.approaches[x.approach])}</span></summary>
+      <dl><dt>${esc(t('category'))}</dt><dd>${esc(x.cat)}, ${esc(g.approaches[x.approach])}</dd><dt>${esc(t('group'))}</dt><dd>${esc(x.group)}</dd><dt>${esc(t('time'))}</dt><dd>${esc(x.time)}</dd>
+      <dt>${esc(t('result'))}</dt><dd>${esc(x.result)}</dd><dt>${esc(t('strengths'))}</dt><dd>${esc(x.strengths)}</dd><dt>${esc(t('weaknesses'))}</dt><dd>${esc(x.weaknesses)}</dd></dl>
+      <p><b>${esc(t('howTo'))}.</b> ${esc(x.howto)}</p></details>`).join('')}</div></section>`);
+  $$('#tp .chip', cat).forEach((b) => { b.onclick = () => { localStorage.setItem('sk.techPurpose', b.dataset.p); render(); }; });
+  page.append(cat);
+  // ideas
+  const ideas = () => S.board.ideas || (S.board.ideas = []);
+  const ip = h(`<section class="panel"><h2>${esc(t('ideasTitle'))}</h2><p class="hint">${esc(t('ideasHint'))}</p><div class="table-wrap"><table class="req ideas"><thead><tr>
+    <th>${esc(t('ideasTitle'))}</th><th style="width:170px">${esc(t('technique'))}</th><th style="width:210px">${esc(t('forFunction'))}</th><th style="width:130px">${esc(t('ideaStatus'))}</th><th style="width:90px"></th><th style="width:30px"></th></tr></thead><tbody></tbody></table></div>
+    <button class="add-card" style="margin:8px 0 0">${esc(t('addIdea'))}</button></section>`);
+  const tb = $('tbody', ip);
+  const drawIdeas = () => {
+    tb.innerHTML = '';
+    ideas().forEach((it, i) => {
+      const tr = h(`<tr class="st-${esc(it.status || 'open')}"><td><input data-k="title" value="${esc(it.title)}" placeholder="${esc(t('ideaPh'))}"></td>
+        <td><select data-k="technique"><option value="">–</option>${g.techniques.map((x) => `<option value="${x.key}" ${x.key === it.technique ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></td>
+        <td><select data-k="function_id">${fnOptions(it.function_id)}</select></td>
+        <td><select data-k="status">${['open', 'selected', 'rejected'].map((s) => `<option value="${s}" ${s === (it.status || 'open') ? 'selected' : ''}>${esc(t('status' + s[0].toUpperCase() + s.slice(1)))}</option>`).join('')}</select></td>
+        <td><button class="btn small" data-a="card" title="${esc(t('toCard'))}">${esc(t('toCard'))}</button></td><td><button class="x" title="${esc(t('del'))}">✕</button></td></tr>`);
+      $$('[data-k]', tr).forEach((inp) => { inp.addEventListener('change', () => { ideas()[i][inp.dataset.k] = inp.value; saveAct('ideas', ideas()); if (inp.dataset.k === 'status') tr.className = `st-${inp.value}`; }); });
+      $('.x', tr).onclick = () => { ideas().splice(i, 1); saveAct('ideas', ideas(), true); drawIdeas(); };
+      $('[data-a=card]', tr).onclick = () => ideaToCard(it);
+      tb.append(tr);
+    });
+  };
+  $('.add-card', ip).onclick = () => { ideas().push({ id: uid(), title: '', technique: '', function_id: '', status: 'open', author: S.user }); saveAct('ideas', ideas()); drawIdeas(); $('tr:last-child input', tb).focus(); };
+  drawIdeas();
+  page.append(ip);
+  // morphological box
+  const morph = () => S.board.morph || (S.board.morph = []);
+  const mp = h(`<section class="panel"><h2>${esc(t('morphTitle'))}</h2><p class="hint">${esc(t('morphHint'))}</p><div class="morph"></div>
+    <button class="add-card" style="margin:8px 0 0">${esc(t('addRow'))}</button></section>`);
+  const box = $('.morph', mp);
+  const drawMorph = () => {
+    box.innerHTML = '';
+    morph().forEach((row, i) => {
+      const r = h(`<div class="mrow"><select class="mfn">${fnOptions(row.function_id, t('chooseFunction'))}</select><div class="mopts"></div><button class="btn small" data-a="add" title="${esc(t('optionPh'))}">${esc(t('addOption'))}</button><button class="x" title="${esc(t('del'))}">✕</button></div>`);
+      const opts = $('.mopts', r);
+      row.options.forEach((o, j) => {
+        const c = h(`<div class="mopt${row.chosen === j ? ' on' : ''}"><span contenteditable="true">${esc(o)}</span><button class="x">✕</button></div>`);
+        c.onclick = (e) => { if (e.target.closest('[contenteditable]') || e.target.closest('.x')) return; row.chosen = row.chosen === j ? null : j; saveAct('morph', morph()); drawMorph(); };
+        $('span', c).oninput = (e) => { row.options[j] = e.target.innerText.trim(); saveAct('morph', morph()); };
+        $('.x', c).onclick = () => { row.options.splice(j, 1); if (row.chosen === j) row.chosen = null; else if (row.chosen > j) row.chosen--; saveAct('morph', morph(), true); drawMorph(); };
+        opts.append(c);
+      });
+      $('.mfn', r).onchange = (e) => { row.function_id = e.target.value; saveAct('morph', morph()); };
+      $('[data-a=add]', r).onclick = () => { row.options.push(t('optionPh')); saveAct('morph', morph()); drawMorph(); const s = $$('.mopt span', box).filter((x, k) => k >= 0); const last = $$('.mrow', box)[i].querySelectorAll('.mopt span'); const el = last[last.length - 1]; el.focus(); getSelection().selectAllChildren(el); };
+      $('.x', r).onclick = () => { morph().splice(i, 1); saveAct('morph', morph(), true); drawMorph(); };
+      box.append(r);
+    });
+  };
+  $('.add-card', mp).onclick = () => { morph().push({ function_id: '', options: [], chosen: null }); saveAct('morph', morph()); drawMorph(); };
+  drawMorph();
+  page.append(mp);
+  main.append(page);
+}
+
+function ideaToCard(it) {
+  const cols = S.board.columns;
+  dialog(`<h2>${esc(t('toCard'))}: ${esc(it.title)}</h2><div class="field"><label>${esc(t('chooseSubsystem'))}</label>
+    <select id="icCol">${cols.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+    <div class="actions"><button class="btn" data-close>${esc(t('cancel'))}</button><button class="btn primary" id="icGo">${esc(t('create'))}</button></div>`,
+  (dl, close) => {
+    $('#icGo', dl).onclick = async () => {
+      const task = tagKey('task');
+      const concept = [it.description, it.function_id ? `${t('forFunction')}: ${fnName(it.function_id)}` : ''].filter(Boolean).join('\n');
+      await api('POST', `/api/boards/${S.board.id}/cards`, { column_id: +$('#icCol', dl).value, title: it.title || t('ideaPh'), concept, tags: task ? [task.id] : [] });
+      close(); toast(t('toCardDone')); await openBoard(S.board.id, true);
+    };
+  });
+}
+
+// ---- C: function analysis
+function renderFunctions(main) {
+  const page = h(`<div class="page"></div>`);
+  page.append(helpBox('C'));
+  const fns = () => S.board.functions || (S.board.functions = []);
+  const colOf = (id) => S.board.columns.filter((c) => (c.function_ids || []).includes(id)).map((c) => c.name);
+  const panel = h(`<section class="panel"><div class="panel-head"><h2>${esc(t('funcTitle'))}</h2><span class="spacer"></span><button class="btn small primary" id="fMain">${esc(t('addMain'))}</button></div>
+    <p class="hint">${esc(t('funcHint'))}</p><div class="ftree"></div></section>`);
+  const tree = $('.ftree', panel);
+  const add = (parent, kind = 'sub') => { const f = { id: uid(), parent, kind, name: '', note: '' }; fns().push(f); saveAct('functions', fns()); draw(); const inp = $(`[data-id="${f.id}"] input.fname`, tree); inp && inp.focus(); return f; };
+  const draw = () => {
+    tree.innerHTML = '';
+    if (!fns().length) tree.append(h(`<p class="muted">${esc(t('noFunctions'))}</p>`));
+    for (const f of fnOrdered()) {
+      const cols = colOf(f.id); const leaf = !fns().some((x) => x.parent === f.id);
+      const row = h(`<div class="fnode ${f.kind === 'main' ? 'main' : ''}" data-id="${esc(f.id)}" style="--d:${fnDepth(f)}">
+        <select class="fkind"><option value="main" ${f.kind === 'main' ? 'selected' : ''}>${esc(t('mainFn'))}</option><option value="sub" ${f.kind !== 'main' ? 'selected' : ''}>${esc(t('subFn'))}</option></select>
+        <input class="inp fname" value="${esc(f.name)}" placeholder="${esc(t('fnPh'))}">
+        <input class="inp fnote" value="${esc(f.note || '')}" placeholder="${esc(t('notePh'))}">
+        <span class="fcol ${cols.length || !leaf ? '' : 'warn'}" title="${esc(t('assignedTo'))}">${esc(cols.join(', ') || (leaf ? t('unassigned') : ''))}</span>
+        <button class="btn small" data-a="how" title="${esc(t('howTitle'))}">${esc(t('how'))}</button>
+        <button class="btn small" data-a="why" title="${esc(t('whyTitle'))}">${esc(t('why'))}</button>
+        <button class="x" title="${esc(t('del'))}">✕</button></div>`);
+      $('.fname', row).oninput = (e) => { f.name = e.target.value; saveAct('functions', fns()); };
+      $('.fnote', row).oninput = (e) => { f.note = e.target.value; saveAct('functions', fns()); };
+      $('.fkind', row).onchange = (e) => { f.kind = e.target.value; saveAct('functions', fns()); row.classList.toggle('main', f.kind === 'main'); };
+      $('[data-a=how]', row).onclick = () => add(f.id);
+      $('[data-a=why]', row).onclick = () => { const p = { id: uid(), parent: f.parent || '', kind: f.kind, name: '', note: '' }; f.parent = p.id; if (f.kind === 'main') f.kind = 'sub'; fns().push(p); saveAct('functions', fns()); draw(); $(`[data-id="${p.id}"] input.fname`, tree).focus(); };
+      $('.x', row).onclick = () => {
+        const kill = new Set([f.id]); let grew = true;
+        while (grew) { grew = false; for (const x of fns()) if (kill.has(x.parent) && !kill.has(x.id)) { kill.add(x.id); grew = true; } }
+        if (kill.size > 1 && !confirm(t('confirmDeleteFn'))) return;
+        S.board.functions = fns().filter((x) => !kill.has(x.id)); saveAct('functions', S.board.functions, true);
+        for (const c of S.board.columns) if ((c.function_ids || []).some((x) => kill.has(x))) { c.function_ids = c.function_ids.filter((x) => !kill.has(x)); api('PATCH', `/api/columns/${c.id}`, { function_ids: c.function_ids }); }
+        draw();
+      };
+      tree.append(row);
+    }
+  };
+  $('#fMain', panel).onclick = () => add('', 'main');
+  draw();
+  page.append(panel);
+  main.append(page);
+}
+
+// ---- D: system structure
+function renderStructure(main) {
+  const page = h(`<div class="page"></div>`);
+  page.append(helpBox('D'));
+  const b = S.board; const fns = b.functions || [];
+  const leafs = fns.filter((f) => !fns.some((x) => x.parent === f.id));
+  const assigned = new Set(b.columns.flatMap((c) => c.function_ids || []));
+  // overview diagram
+  page.append(structureDiagram());
+  const panel = h(`<section class="panel"><div class="panel-head"><h2>${esc(t('structTitle'))}</h2><span class="spacer"></span>
+    <button class="btn small" id="sAdd">${esc(t('addColumn'))}</button><button class="btn small primary" id="sOpen">${esc(t('openKanban'))} →</button></div>
+    <p class="hint">${esc(t('structHint'))}</p><div class="subsys-grid"></div></section>`);
+  const grid = $('.subsys-grid', panel);
+  for (const col of b.columns) {
+    const cards = cardsOf(col.id).filter((c) => c.kind === 'element');
+    const ids = col.function_ids || [];
+    const el = h(`<div class="subsys-card${col.is_overall ? ' overall' : ''}"><div class="sc-head"><input class="inp sc-name" value="${esc(col.name)}"><span class="muted">${esc(col.is_overall ? t('overallSystem') : t('subsystem'))}</span></div>
+      <div class="field"><label>${esc(t('discipline'))}</label><input class="inp sc-disc" value="${esc(col.discipline || '')}" placeholder="${esc(t('disciplinePh'))}"></div>
+      <div class="field"><label>${esc(t('assignedFns'))}</label><div class="fchips">${ids.map((id) => `<span class="fchip" data-id="${esc(id)}">${esc(fnName(id) || '?')}<button class="x">✕</button></span>`).join('')}</div>
+        <select class="sc-add">${fnOptions('', t('assignFn'))}</select></div>
+      <div class="field"><label>${esc(t('modulesLbl'))}</label><div class="muted small">${cards.map((c) => esc(c.title)).join(' · ') || '–'}</div></div></div>`);
+    const patch = async (p) => { Object.assign(col, p); await api('PATCH', `/api/columns/${col.id}`, p); };
+    $('.sc-name', el).onchange = async (e) => { const v = e.target.value.trim(); if (!v) return; await patch({ name: v }); await openBoard(b.id, true); };
+    $('.sc-disc', el).onchange = (e) => patch({ discipline: e.target.value });
+    $('.sc-add', el).onchange = async (e) => { const v = e.target.value; if (!v || ids.includes(v)) return; await patch({ function_ids: [...ids, v] }); render(); };
+    $$('.fchip .x', el).forEach((x) => { x.onclick = async () => { const id = x.parentElement.dataset.id; await patch({ function_ids: ids.filter((i) => i !== id) }); render(); }; });
+    grid.append(el);
+  }
+  $('#sAdd', panel).onclick = () => dlgColumn(null);
+  $('#sOpen', panel).onclick = () => { S.view = 'system'; localStorage.setItem('sk.view', 'system'); render(); };
+  const miss = leafs.filter((f) => !assigned.has(f.id) && !assigned.has(f.parent));
+  if (fns.length) panel.append(h(`<p class="${miss.length ? 'warn-box' : 'ok-box'}">${miss.length ? `${esc(t('unassignedFns'))}: ${miss.map((f) => esc(f.name)).join(' · ')}` : esc(t('allAssigned'))}</p>`));
+  page.append(panel);
+  // interfaces
+  const ifs = () => b.interfaces || (b.interfaces = []);
+  const types = [['mechanical', t('ifMech')], ['electrical', t('ifElec')], ['data', t('ifData')], ['other', t('ifOther')]];
+  const colSel = (v) => b.columns.map((c) => `<option value="${c.id}" ${c.id === v ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  const ip = h(`<section class="panel"><h2>${esc(t('interfaces'))}</h2><p class="hint">${esc(t('ifHint'))}</p><div class="table-wrap"><table class="req"><thead><tr>
+    <th style="width:220px">${esc(t('subsystem'))}</th><th style="width:220px">${esc(t('subsystem'))}</th><th style="width:150px">${esc(t('ifType'))}</th><th>${esc(t('ifDesc'))}</th><th style="width:30px"></th></tr></thead><tbody></tbody></table></div>
+    <button class="add-card" style="margin:8px 0 0">${esc(t('addIf'))}</button></section>`);
+  const tb = $('tbody', ip);
+  const drawIf = () => {
+    tb.innerHTML = '';
+    ifs().forEach((it, i) => {
+      const tr = h(`<tr><td><select data-k="a">${colSel(it.a)}</select></td><td><select data-k="b">${colSel(it.b)}</select></td>
+        <td><select data-k="type">${types.map(([k, l]) => `<option value="${k}" ${k === it.type ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></td>
+        <td><input data-k="description" value="${esc(it.description || '')}"></td><td><button class="x">✕</button></td></tr>`);
+      $$('[data-k]', tr).forEach((inp) => { inp.onchange = () => { it[inp.dataset.k] = ['a', 'b'].includes(inp.dataset.k) ? +inp.value : inp.value; saveAct('interfaces', ifs()); refreshDiagram(); }; });
+      $('.x', tr).onclick = () => { ifs().splice(i, 1); saveAct('interfaces', ifs(), true); drawIf(); refreshDiagram(); };
+      tb.append(tr);
+    });
+  };
+  const refreshDiagram = () => { const old = $('.sdiag', page); if (old) old.replaceWith(structureDiagram()); };
+  $('.add-card', ip).onclick = () => { const cs = b.columns.filter((c) => !c.is_overall); ifs().push({ id: uid(), a: cs[0]?.id, b: cs[1]?.id || cs[0]?.id, type: 'mechanical', description: '' }); saveAct('interfaces', ifs()); drawIf(); refreshDiagram(); };
+  drawIf();
+  page.append(ip);
+  main.append(page);
+}
+
+function structureDiagram() {
+  const b = S.board; const overall = b.columns.find((c) => c.is_overall); const subs = b.columns.filter((c) => !c.is_overall && ((c.function_ids || []).length || cardsOf(c.id).some((x) => x.kind === 'submodule')));
+  const W = Math.max(680, subs.length * 220 + 40); const bw = 190; const gap = (W - subs.length * bw) / (subs.length + 1);
+  const x = (i) => gap + i * (bw + gap); const yS = 130; const bh = 54;
+  const colors = { mechanical: '#0f766e', electrical: '#d97706', data: '#2563eb', other: '#6b7280' };
+  const idx = Object.fromEntries(subs.map((c, i) => [c.id, i]));
+  const trunc = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+  let arcs = '';
+  (b.interfaces || []).forEach((it, k) => {
+    if (!(it.a in idx) || !(it.b in idx) || it.a === it.b) return;
+    const [i, j] = [idx[it.a], idx[it.b]].sort((p, q) => p - q);
+    const x1 = x(i) + bw / 2; const x2 = x(j) + bw / 2; const yb = yS + bh; const dip = 30 + (j - i) * 18 + (k % 3) * 8;
+    arcs += `<path d="M${x1} ${yb} C ${x1} ${yb + dip}, ${x2} ${yb + dip}, ${x2} ${yb}" fill="none" stroke="${colors[it.type] || '#6b7280'}" stroke-width="2"><title>${esc(it.description || '')}</title></path>`;
+  });
+  const H = yS + bh + 20 + Math.max(10, ...((b.interfaces || []).filter((it) => it.a in idx && it.b in idx).map((it) => 30 + Math.abs(idx[it.a] - idx[it.b]) * 18 + 16)));
+  const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" role="img">
+    ${overall ? `<rect x="${W / 2 - 150}" y="14" width="300" height="48" rx="8" class="d-overall"/><text x="${W / 2}" y="43" text-anchor="middle" class="d-t b">${esc(trunc(overall.name, 40))}</text>` : ''}
+    ${subs.map((c, i) => `<line x1="${W / 2}" y1="62" x2="${x(i) + bw / 2}" y2="${yS}" class="d-line"/>`).join('')}
+    ${subs.map((c, i) => `<rect x="${x(i)}" y="${yS}" width="${bw}" height="${bh}" rx="8" class="d-sub"/><text x="${x(i) + bw / 2}" y="${yS + 22}" text-anchor="middle" class="d-t b">${esc(trunc(c.name, 26))}</text><text x="${x(i) + bw / 2}" y="${yS + 40}" text-anchor="middle" class="d-t s">${esc(trunc(c.discipline || '', 24))}${(c.function_ids || []).length ? ` · ${(c.function_ids || []).length} f` : ''}</text>`).join('')}
+    ${arcs}</svg>`;
+  return h(`<section class="panel sdiag"><h2>${esc(t('diagram'))}</h2>${svg}
+    <div class="legend">${[['mechanical', t('ifMech')], ['electrical', t('ifElec')], ['data', t('ifData')], ['other', t('ifOther')]].map(([k, l]) => `<span><i style="background:${colors[k]}"></i>${esc(l)}</span>`).join('')}</div></section>`);
+}
+
+// ---- F: customization
+async function renderCustom(main) {
+  const g = G(); const st = settings();
+  const page = h(`<div class="page"></div>`);
+  page.append(helpBox('F'));
+  const p1 = h(`<section class="panel"><h2>${esc(t('customTitle'))}</h2><p class="hint">${esc(t('customLead'))}</p>
+    <div class="field"><label>${esc(t('activitiesShown'))}</label><div class="acts">${['A', 'B', 'C', 'D', 'E'].map((k) => `<label class="check"><input type="checkbox" data-act="${k}" ${actOn(k) ? 'checked' : ''}> <span class="act-badge">${k}</span> ${esc(g.activities[k].title)}</label>`).join('')}</div></div>
+    <div class="field"><label>${esc(t('allocation'))}</label>
+      <label class="choice"><input type="radio" name="alloc" value="kanban" ${st.allocation !== 'scrumban' ? 'checked' : ''}><div><b>Kanban</b><span>${esc(t('kanbanOpt'))}</span></div></label>
+      <label class="choice"><input type="radio" name="alloc" value="scrumban" ${st.allocation === 'scrumban' ? 'checked' : ''}><div><b>Scrumban</b><span>${esc(t('scrumbanOpt'))}</span></div></label></div>
+    <div class="grid2"><div class="field"><label>${esc(t('sprintWeeks'))}</label><input type="number" min="1" max="8" id="cSprint" value="${+st.sprint_weeks || 2}"></div>
+      <div class="field"><label>${esc(t('wipLimit'))}</label><input type="number" min="0" max="99" id="cWip" value="${+st.wip_limit || 0}"></div></div>
+    <div class="field"><label>${esc(t('boardLang'))}</label><select id="cLang">${[['en', 'English'], ['de', 'Deutsch'], ['pt', 'Português (Brasil)']].map(([k, l]) => `<option value="${k}" ${k === (S.board.language || 'en') ? 'selected' : ''}>${l}</option>`).join('')}</select></div></section>`);
+  const saveSt = (patch) => { const s = { ...settings(), ...patch }; saveAct('settings', s, true); };
+  $$('[data-act]', p1).forEach((c) => { c.onchange = () => { saveSt({ activities: { ...settings().activities, [c.dataset.act]: c.checked } }); setTimeout(applyViews, 50); }; });
+  $$('input[name=alloc]', p1).forEach((r) => { r.onchange = () => saveSt({ allocation: r.value }); });
+  $('#cSprint', p1).onchange = (e) => saveSt({ sprint_weeks: Math.max(1, +e.target.value || 2) });
+  $('#cWip', p1).onchange = (e) => saveSt({ wip_limit: Math.max(0, +e.target.value || 0) });
+  $('#cLang', p1).onchange = async (e) => { S.board.language = e.target.value; await api('PATCH', `/api/boards/${S.board.id}`, { language: e.target.value }); toast(t('saved')); };
+  page.append(p1);
+  const tpls = await api('GET', '/api/templates');
+  const p2 = h(`<section class="panel"><h2>${esc(t('companyTpl'))}</h2><p class="hint">${esc(t('companyTplLead'))}</p>
+    <div id="tplList">${tpls.length ? tpls.map((x) => `<div class="row"><span class="grow"><b>${esc(x.name)}</b> <span class="muted">${esc(x.created_at.slice(0, 10))}</span></span><button class="x" data-id="${x.id}">✕</button></div>`).join('') : `<p class="muted">${esc(t('noTpl'))}</p>`}</div>
+    <div class="inline-add"><input class="inp" id="tName" placeholder="${esc(t('tplName'))}" value="${esc(S.board.name)}"><label class="check"><input type="checkbox" id="tCards"> ${esc(t('inclCards'))}</label><button class="btn small primary" id="tGo">${esc(t('saveTpl'))}</button></div></section>`);
+  $$('#tplList .x', p2).forEach((x) => { x.onclick = async () => { await api('DELETE', `/api/templates/${x.dataset.id}`); render(); }; });
+  $('#tGo', p2).onclick = async () => { const n = $('#tName', p2).value.trim(); if (!n) return; await api('POST', `/api/boards/${S.board.id}/save-template`, { name: n, include_cards: $('#tCards', p2).checked }); toast(t('tplSaved')); render(); };
+  page.append(p2);
+  const p3 = h(`<section class="panel"><h2>${esc(t('guidelineFiles'))}</h2><p>${['en', 'de', 'pt'].map((l) => `<a class="btn small" href="/guideline/${esc(window.GUIDE[l].pdf)}" target="_blank">PDF ${l.toUpperCase()}</a>`).join(' ')}</p><p class="muted">${esc(t('wordFiles'))}</p></section>`);
+  page.append(p3);
+  main.append(page);
+}
+
+function applyViews() {
+  const map = { ideas: 'A', project: 'B', functions: 'C', structure: 'D', system: 'E', tasks: 'E' };
+  $$('#views button').forEach((b) => { const a = map[b.dataset.view]; b.hidden = !!(a && S.board && !actOn(a)); });
+  if (S.board && map[S.view] && !actOn(map[S.view])) { S.view = 'guide'; }
 }
 
 // ------------------------------------------------------------------ AI view (context, assistant, MCP)
@@ -643,12 +1129,10 @@ function queueSave(id, patch, now = false) {
 
 function refreshBoardOnly() {
   const main = $('#main');
-  if (['project', 'ai'].includes(S.view) && main.contains(document.activeElement) && document.activeElement !== main) return;
+  if (!['system', 'tasks', 'docs'].includes(S.view) && main.contains(document.activeElement) && document.activeElement !== main) return;
   const scroll = [main.scrollLeft, main.scrollTop];
   main.innerHTML = '';
-  if (S.view === 'tasks') renderTasks(main); else if (S.view === 'docs') renderDocs(main);
-  else if (S.view === 'project') renderProject(main);
-  else if (S.view === 'ai') renderAI(main); else renderSystem(main);
+  renderView(main);
   [main.scrollLeft, main.scrollTop] = scroll; updateStats(); renderFilters();
 }
 
@@ -843,12 +1327,15 @@ function dlgNewBoard() {
     <div class="field"><label>${esc(t('boardName'))}</label><input id="nbName" placeholder="${esc(t('boardNamePh'))}" maxlength="200"></div>
     <div class="field"><label>${esc(t('template'))}</label>
       <label class="choice"><input type="radio" name="tpl" value="guideline" checked><div><b>${esc(t('tplGuideline'))}</b><span>${esc(t('tplGuidelineSub'))}</span></div></label>
-      <label class="choice"><input type="radio" name="tpl" value="empty"><div><b>${esc(t('tplEmpty'))}</b><span>${esc(t('tplEmptySub'))}</span></div></label></div>
+      <label class="choice"><input type="radio" name="tpl" value="empty"><div><b>${esc(t('tplEmpty'))}</b><span>${esc(t('tplEmptySub'))}</span></div></label><div id="nbTpls"></div></div>
     <div class="field"><label>${esc(t('subsystems'))}</label><textarea id="nbSubs" placeholder="${esc(t('subsystemsHint'))}"></textarea></div>
     <div class="field"><label>${esc(t('description'))}</label><input id="nbDesc"></div>
-    <div class="field"><label>${esc(t('language'))}</label><select id="nbLang"><option value="en" selected>English</option><option value="de">Deutsch</option></select></div>
+    <div class="field"><label>${esc(t('language'))}</label><select id="nbLang">${[['en', 'English'], ['de', 'Deutsch'], ['pt', 'Português (Brasil)']].map(([k, l]) => `<option value="${k}" ${k === lang ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <div class="actions"><button class="btn" data-close>${esc(t('cancel'))}</button><button class="btn primary" id="nbGo">${esc(t('create'))}</button></div>`,
   (dl, close) => {
+    api('GET', '/api/templates').then((tpls) => {
+      $('#nbTpls', dl).innerHTML = tpls.map((x) => `<label class="choice"><input type="radio" name="tpl" value="company:${x.id}"><div><b>${esc(t('companyTemplate'))}: ${esc(x.name)}</b><span>${esc(x.description || '')}</span></div></label>`).join('');
+    });
     $('#nbGo', dl).onclick = async () => {
       const name = $('#nbName', dl).value.trim(); if (!name) { $('#nbName', dl).focus(); return; }
       const b = await api('POST', '/api/boards', { name, description: $('#nbDesc', dl).value, template: $('input[name=tpl]:checked', dl).value,
@@ -995,7 +1482,7 @@ $('#search').oninput = (e) => { S.filters.q = e.target.value; refreshBoardOnly()
 $('#assigneeFilter').onchange = (e) => { S.filters.assignee = e.target.value; refreshBoardOnly(); };
 $('#hideRejected').onchange = (e) => { S.filters.hideRejected = e.target.checked; refreshBoardOnly(); };
 $('#clearFilters').onclick = () => { S.filters = { tags: new Set(), assignee: '', q: '', hideRejected: false }; $('#search').value = ''; render(); };
-$('#langBtn').onclick = () => { lang = lang === 'en' ? 'de' : 'en'; localStorage.setItem('sk.lang', lang); render(); if (S.openCard) openDrawer(S.openCard); };
+$('#langBtn').onclick = () => { lang = { en: 'de', de: 'pt', pt: 'en' }[lang] || 'en'; localStorage.setItem('sk.lang', lang); render(); if (S.openCard) openDrawer(S.openCard); };
 $('#userBtn').onclick = dlgUser;
 $('#scrim').onclick = closeDrawer;
 $('#dialogWrap').addEventListener('mousedown', (e) => { if (e.target.id === 'dialogWrap') $('#dialogWrap').hidden = true; });

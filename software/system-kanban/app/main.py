@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 import uuid
 import zipfile
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field
 
 from . import db
 from .docs import board_to_markdown, board_to_html, board_to_context
-from .templates import EXAMPLE, TEXT, example, tag_rows
+from .templates import DEFAULT_SETTINGS, EXAMPLE, TEXT, example, tag_rows
 
 VERSION = "0.1.0"
 ACCESS_TOKEN = os.environ.get("SK_ACCESS_TOKEN", "")
@@ -41,6 +41,7 @@ app = FastAPI(
 )
 
 STATUSES = ("not_started", "in_progress", "completed")
+LANGS = ("en", "de", "pt")
 PRIORITIES = ("low", "medium", "high", "urgent")
 KINDS = ("overall", "submodule", "element")
 
@@ -67,9 +68,9 @@ def actor(request: Request) -> str:
 class BoardIn(BaseModel):
     name: str = Field(..., min_length=1, max_length=200)
     description: str = ""
-    template: str = Field("guideline", description="guideline | empty | example")
+    template: str = Field("guideline", description="guideline | empty | example | company:<template id>")
     subsystems: List[str] = Field(default_factory=list, description="Column names from the system structure")
-    language: str = Field("en", description="Language of default tags and template texts: en | de")
+    language: str = Field("en", description="Language of default tags and template texts: en | de | pt")
 
 
 class BoardPatch(BaseModel):
@@ -79,6 +80,13 @@ class BoardPatch(BaseModel):
     task_definition: Optional[str] = None
     context_notes: Optional[str] = None
     archived: Optional[bool] = None
+    language: Optional[str] = None
+    ideas: Optional[List[Dict[str, Any]]] = Field(None, description="Activity A: ideas with technique and status")
+    functions: Optional[List[Dict[str, Any]]] = Field(None, description="Activity C: function tree (id, parent, name, note)")
+    interfaces: Optional[List[Dict[str, Any]]] = Field(None, description="Activity D: interfaces between subsystems")
+    morph: Optional[List[Dict[str, Any]]] = Field(None, description="Activity A: morphological box (function, options, chosen)")
+    req_checklist: Optional[Dict[str, Any]] = Field(None, description="Activity B: state of the requirements checklist")
+    settings: Optional[Dict[str, Any]] = Field(None, description="Activity F: enabled activities, WIP limit, task allocation")
 
 
 class ColumnIn(BaseModel):
@@ -90,6 +98,14 @@ class ColumnIn(BaseModel):
 class ColumnPatch(BaseModel):
     name: Optional[str] = None
     description: Optional[str] = None
+    discipline: Optional[str] = None
+    function_ids: Optional[List[str]] = Field(None, description="Functions of the function analysis assigned to this subsystem")
+
+
+class TemplateIn(BaseModel):
+    name: str = Field(..., min_length=1, max_length=200)
+    description: str = ""
+    include_cards: bool = False
 
 
 class ReorderIn(BaseModel):
@@ -285,8 +301,10 @@ def _rel_date(v):
 
 def _build_example(con, bid, keys, who, ts, lang="en"):
     EXAMPLE = example(lang)
-    con.execute("UPDATE boards SET task_definition=?, context_notes=? WHERE id=?",
-                (EXAMPLE["task_definition"], EXAMPLE["context_notes"], bid))
+    con.execute("UPDATE boards SET task_definition=?, context_notes=?, ideas=?, functions=?, interfaces=?, morph=?, req_checklist=? WHERE id=?",
+                (EXAMPLE["task_definition"], EXAMPLE["context_notes"],
+                 *[json.dumps(EXAMPLE.get(k, e), ensure_ascii=False) for k, e in
+                   (("ideas", []), ("functions", []), ("interfaces", []), ("morph", []), ("req_checklist", {}))], bid))
     counters = {"technical": 0, "non_technical": 0}
     for pos, (cat, title, binding, value, prio, crit, stake, note) in enumerate(EXAMPLE["requirements"]):
         counters[cat] += 1
@@ -295,8 +313,13 @@ def _build_example(con, bid, keys, who, ts, lang="en"):
                     f"VALUES (?, {', '.join('?' * len(REQ_FIELDS))}, ?, ?, ?)",
                     (bid, code, cat, title, binding, value, prio, crit, stake, note, "", pos, ts, ts))
     os.makedirs(db.UPLOAD_DIR, exist_ok=True)
-    for col_name, overall, cards in EXAMPLE["columns"]:
+    col_ids = []
+    for ci, (col_name, overall, cards) in enumerate(EXAMPLE["columns"]):
         col = insert_column(con, bid, col_name, overall)
+        col_ids.append(col)
+        extra = EXAMPLE.get("column_extra", [{}] * 99)[ci]
+        con.execute("UPDATE columns SET function_ids=?, discipline=? WHERE id=?",
+                    (json.dumps(extra.get("function_ids", [])), extra.get("discipline", ""), col))
         for c in cards:
             c = dict(c)
             for k in ("start_date", "due_date"):
@@ -311,18 +334,20 @@ def _build_example(con, bid, keys, who, ts, lang="en"):
                     data = src.read()
                     dst.write(data)
                 con.execute("INSERT INTO attachments(card_id, filename, stored_name, mime, size, uploaded_by, uploaded_at) VALUES (?,?,?,?,?,?,?)",
-                            (cid, f"{'CAD-Bild' if lang == 'de' else 'CAD image'} {img}", stored, "image/png", len(data), who, ts))
+                            (cid, f"{TEXT[lang]['cad_image']} {img}", stored, "image/png", len(data), who, ts))
+    ifs = [dict(i, a=col_ids[i["a"]], b=col_ids[i["b"]]) for i in EXAMPLE.get("interfaces", [])]
+    con.execute("UPDATE boards SET interfaces=? WHERE id=?", (json.dumps(ifs, ensure_ascii=False), bid))
 
 
 def build_board(con, body: BoardIn, who: str) -> int:
-    lang = body.language if body.language in TEXT else "en"
+    lang = body.language if body.language in LANGS else "en"
     tx = TEXT[lang]
     ts = db.now()
     name, desc = body.name, body.description
     if body.template == "example" and not desc:
         desc = example(lang)["description"]
-    bid = con.execute("INSERT INTO boards(name, description, created_at, updated_at) VALUES (?,?,?,?)",
-                      (name, desc, ts, ts)).lastrowid
+    bid = con.execute("INSERT INTO boards(name, description, language, settings, created_at, updated_at) VALUES (?,?,?,?,?,?)",
+                      (name, desc, lang, json.dumps(DEFAULT_SETTINGS), ts, ts)).lastrowid
     for t in tag_rows(lang):
         con.execute("INSERT INTO tags(board_id, key, name, color, description, position) VALUES (?,?,?,?,?,?)",
                     (bid, t["key"], t["name"], t["color"], t["description"], t["position"]))
@@ -358,8 +383,8 @@ def build_board(con, body: BoardIn, who: str) -> int:
 
 
 def full_board(con, board_id):
-    b = dict(one(con, "SELECT * FROM boards WHERE id=?", board_id))
-    b["columns"] = [dict(r) for r in con.execute("SELECT * FROM columns WHERE board_id=? ORDER BY position, id", (board_id,))]
+    b = db.row_to_board(one(con, "SELECT * FROM boards WHERE id=?", board_id))
+    b["columns"] = [db.row_to_column(r) for r in con.execute("SELECT * FROM columns WHERE board_id=? ORDER BY position, id", (board_id,))]
     b["tags"] = [dict(r) for r in con.execute("SELECT * FROM tags WHERE board_id=? ORDER BY position, id", (board_id,))]
     b["cards"] = [card_dict(con, r) for r in con.execute(
         "SELECT * FROM cards WHERE board_id=? ORDER BY column_id, position, id", (board_id,))]
@@ -415,6 +440,10 @@ def login(token: str = Form(...)):
 
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+# PDF files of the guideline (English, German, Portuguese) for the guideline view
+GUIDELINE_DIR = os.path.join(os.path.dirname(__file__), "guideline")
+os.makedirs(GUIDELINE_DIR, exist_ok=True)
+app.mount("/guideline", StaticFiles(directory=GUIDELINE_DIR), name="guideline")
 
 
 @app.get("/api/health", tags=["meta"])
@@ -442,6 +471,15 @@ def list_boards(include_archived: bool = False):
 
 @app.post("/api/boards", tags=["boards"], status_code=201, dependencies=[Depends(check_auth)])
 def create_board(body: BoardIn, request: Request):
+    if body.template.startswith("company:"):
+        tpl = one(db.get_con(), "SELECT * FROM company_templates WHERE id=?", body.template.split(":", 1)[1])
+        data = json.loads(tpl["data"])
+        data["board"]["name"] = body.name
+        if body.description:
+            data["board"]["description"] = body.description
+        b = import_data(data, actor(request))
+        fire_webhooks(b["id"], "board.created", {"id": b["id"], "name": body.name})
+        return b
     with db.tx() as con:
         bid = build_board(con, body, actor(request))
         b = full_board(con, bid)
@@ -459,9 +497,14 @@ def patch_board(board_id: int, body: BoardPatch, request: Request):
     with db.tx() as con:
         one(con, "SELECT id FROM boards WHERE id=?", board_id)
         for k, v in body.model_dump(exclude_none=True).items():
+            if k == "language" and v not in LANGS:
+                raise HTTPException(422, "language must be en, de or pt")
+            if isinstance(v, (list, dict)):
+                v = json.dumps(v, ensure_ascii=False)
             con.execute(f"UPDATE boards SET {k}=? WHERE id=?", (int(v) if isinstance(v, bool) else v, board_id))
+        con.execute("UPDATE boards SET updated_at=? WHERE id=?", (db.now(), board_id))
         log(con, board_id, None, "board.updated", ", ".join(body.model_dump(exclude_none=True)), actor(request))
-        return dict(one(con, "SELECT * FROM boards WHERE id=?", board_id))
+        return db.row_to_board(one(con, "SELECT * FROM boards WHERE id=?", board_id))
 
 
 @app.delete("/api/boards/{board_id}", tags=["boards"], status_code=204, dependencies=[Depends(check_auth)])
@@ -486,7 +529,7 @@ def create_column(board_id: int, body: ColumnIn, request: Request):
             insert_card(con, board_id, cid, {"title": body.name, "kind": "submodule", "summary": body.description},
                         [keys["submodule"]] if "submodule" in keys else [])
         log(con, board_id, None, "column.created", body.name, actor(request))
-        col = dict(one(con, "SELECT * FROM columns WHERE id=?", cid))
+        col = db.row_to_column(one(con, "SELECT * FROM columns WHERE id=?", cid))
     fire_webhooks(board_id, "column.created", col)
     return col
 
@@ -497,12 +540,12 @@ def patch_column(column_id: int, body: ColumnPatch, request: Request):
         col = one(con, "SELECT * FROM columns WHERE id=?", column_id)
         data = body.model_dump(exclude_none=True)
         for k, v in data.items():
-            con.execute(f"UPDATE columns SET {k}=? WHERE id=?", (v, column_id))
+            con.execute(f"UPDATE columns SET {k}=? WHERE id=?", (json.dumps(v) if isinstance(v, list) else v, column_id))
         if "name" in data:  # keep the submodule card in step with the column name (guideline E.4)
             con.execute("UPDATE cards SET title=?, updated_at=? WHERE column_id=? AND kind IN ('submodule','overall') AND title=?",
                         (data["name"], db.now(), column_id, col["name"]))
         log(con, col["board_id"], None, "column.updated", data.get("name", col["name"]), actor(request))
-        return dict(one(con, "SELECT * FROM columns WHERE id=?", column_id))
+        return db.row_to_column(one(con, "SELECT * FROM columns WHERE id=?", column_id))
 
 
 @app.delete("/api/columns/{column_id}", tags=["columns"], status_code=204, dependencies=[Depends(check_auth)])
@@ -750,6 +793,7 @@ REQ_FIELDS = ("code", "category", "title", "binding", "value", "priority", "crit
 def board_export(board_id: int, with_files: bool = False) -> dict:
     b = full_board(db.get_con(), board_id)
     tagname = {t["id"]: t["name"] for t in b["tags"]}
+    colpos = {c["id"]: i for i, c in enumerate(b["columns"])}  # interfaces refer to columns by position in exports
 
     def att(a):
         out = {"filename": a["filename"], "mime": a["mime"]}
@@ -759,10 +803,13 @@ def board_export(board_id: int, with_files: bool = False) -> dict:
 
     return {
         "format": "system-kanban", "version": 2, "exported_at": db.now(),
-        "board": {k: b.get(k, "") for k in ("name", "description", "doc_link", "task_definition", "context_notes")},
+        "board": {**{k: b.get(k, "") for k in ("name", "description", "doc_link", "task_definition", "context_notes", "language")},
+                  **{k: b.get(k) for k in db.BOARD_JSON},
+                  "interfaces": [dict(i, a=colpos.get(i.get("a")), b=colpos.get(i.get("b"))) for i in b.get("interfaces", [])]},
         "tags": [{k: t[k] for k in ("key", "name", "color", "description")} for t in b["tags"]],
         "requirements": [{k: r[k] for k in REQ_FIELDS} for r in b["requirements"]],
         "columns": [{"name": c["name"], "description": c["description"], "is_overall": bool(c["is_overall"]),
+                     "discipline": c.get("discipline", ""), "function_ids": c.get("function_ids", []),
                      "cards": [{**{k: card[k] for k in CARD_EXPORT_FIELDS},
                                 "tags": [tagname[t] for t in card["tags"]],
                                 "attachments": [att(a) for a in card["attachments"]]}
@@ -804,9 +851,13 @@ def import_data(data: dict, who: str, files: Optional[zipfile.ZipFile] = None) -
         ts = db.now()
         b = data.get("board", {})
         bid = con.execute(
-            "INSERT INTO boards(name, description, doc_link, task_definition, context_notes, created_at, updated_at) VALUES (?,?,?,?,?,?,?)",
+            "INSERT INTO boards(name, description, doc_link, task_definition, context_notes, language, ideas, functions, morph, "
+            "req_checklist, settings, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (b.get("name", "Imported board"), b.get("description", ""), b.get("doc_link", ""),
-             b.get("task_definition", ""), b.get("context_notes", ""), ts, ts)).lastrowid
+             b.get("task_definition", ""), b.get("context_notes", ""),
+             b.get("language", "en") if b.get("language") in LANGS else "en",
+             *[json.dumps(b.get(k) or json.loads(e), ensure_ascii=False) for k, e in db.BOARD_JSON.items() if k != "interfaces"],
+             ts, ts)).lastrowid
         by_name = {}
         for pos, t in enumerate(data.get("tags", [])):
             by_name[t["name"]] = con.execute(
@@ -816,8 +867,12 @@ def import_data(data: dict, who: str, files: Optional[zipfile.ZipFile] = None) -
             con.execute(f"INSERT INTO requirements(board_id, {', '.join(REQ_FIELDS)}, position, created_at, updated_at) "
                         f"VALUES (?, {', '.join('?' * len(REQ_FIELDS))}, ?, ?, ?)",
                         (bid, *[r.get(k, "") for k in REQ_FIELDS], pos, ts, ts))
+        col_ids = []
         for c in data.get("columns", []):
             cid = insert_column(con, bid, c["name"], c.get("is_overall", False), c.get("description", ""))
+            col_ids.append(cid)
+            con.execute("UPDATE columns SET discipline=?, function_ids=? WHERE id=?",
+                        (c.get("discipline", ""), json.dumps(c.get("function_ids", [])), cid))
             for card in c.get("cards", []):
                 _validate(card.get("kind"), card.get("status"), card.get("priority"))
                 card_id = insert_card(con, bid, cid, card, [by_name[n] for n in card.get("tags", []) if n in by_name])
@@ -832,8 +887,47 @@ def import_data(data: dict, who: str, files: Optional[zipfile.ZipFile] = None) -
                     con.execute("INSERT INTO attachments(card_id, filename, stored_name, mime, size, uploaded_by, uploaded_at) VALUES (?,?,?,?,?,?,?)",
                                 (card_id, os.path.basename(a["filename"])[:200], stored, a.get("mime", "application/octet-stream"),
                                  len(content), who, ts))
+        ifs = [dict(i, a=col_ids[i["a"]], b=col_ids[i["b"]]) for i in b.get("interfaces", []) or []
+               if isinstance(i.get("a"), int) and isinstance(i.get("b"), int) and max(i["a"], i["b"]) < len(col_ids)]
+        con.execute("UPDATE boards SET interfaces=? WHERE id=?", (json.dumps(ifs, ensure_ascii=False), bid))
         log(con, bid, None, "board.imported", b.get("name", ""), who)
         return full_board(con, bid)
+
+
+# --------------------------------------------------------------------------- company templates (guideline activity F)
+@app.get("/api/templates", tags=["templates"], dependencies=[Depends(check_auth)])
+def list_templates():
+    """Company templates, e.g. a typical structure and set of requirements from earlier projects (guideline F.2)."""
+    return [dict(r) for r in db.get_con().execute(
+        "SELECT id, name, description, created_at FROM company_templates ORDER BY name")]
+
+
+@app.post("/api/boards/{board_id}/save-template", tags=["templates"], status_code=201, dependencies=[Depends(check_auth)])
+def save_template(board_id: int, body: TemplateIn):
+    """Save a board as company template. Without cards, only the structure, tags, requirements, functions,
+    interfaces and settings are kept, together with the overall-system and submodule cards."""
+    data, _ = board_export(board_id)
+    if not body.include_cards:
+        for c in data["columns"]:
+            c["cards"] = [dict(k, iterations=[], versions=[], checklist=[], attachments=[], links=[], assignees=[],
+                               start_date="", due_date="", status="not_started", progress=0)
+                          for k in c["cards"] if k["kind"] in ("overall", "submodule")]
+        data["board"]["ideas"] = []
+    for c in data["columns"]:
+        for k in c["cards"]:
+            k["attachments"] = []
+    with db.tx() as con:
+        tid = con.execute("INSERT INTO company_templates(name, description, data, created_at) VALUES (?,?,?,?)",
+                          (body.name, body.description, json.dumps(data, ensure_ascii=False), db.now())).lastrowid
+    return {"id": tid, "name": body.name, "description": body.description}
+
+
+@app.delete("/api/templates/{template_id}", tags=["templates"], status_code=204, dependencies=[Depends(check_auth)])
+def delete_template(template_id: int):
+    with db.tx() as con:
+        one(con, "SELECT id FROM company_templates WHERE id=?", template_id)
+        con.execute("DELETE FROM company_templates WHERE id=?", (template_id,))
+    return Response(status_code=204)
 
 
 @app.post("/api/import", tags=["export"], status_code=201, dependencies=[Depends(check_auth)])

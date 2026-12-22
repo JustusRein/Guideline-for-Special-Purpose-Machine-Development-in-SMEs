@@ -4,8 +4,10 @@ System-Kanban is the task board of the *Guideline for the Development of Special
 Its columns are the **subsystems of the system structure**, **tags** carry the status, and every **card documents its element**
 from concept through iterations to the released version (Version 1.0).
 
-This tool is a **prototype**. It implements the full method of chapter E of the guideline, can be hosted inside a company
-network at no cost, and can be integrated into other systems through a REST API, webhooks, and exports.
+This tool is a **prototype** of a free project management tool for small development teams (MIT License). It implements all
+activities of the guideline, A to F, with the guideline texts, templates and the worked example, in **English, German, and
+Portuguese (Brazil)**. It can be hosted inside a company network at no cost and integrated into other systems through a REST API,
+webhooks, and exports.
 
 > **Origin.** The software was programmed by Claude (Anthropic), an AI model, as an exemplary implementation on behalf of the
 > authors of the guideline. It is covered by an automated test suite but has not yet been evaluated in an industrial project.
@@ -17,6 +19,12 @@ network at no cost, and can be integrated into other systems through a REST API,
 
 | Guideline | In System-Kanban |
 | --- | --- |
+| Introduction, process model, V-model, all chapters | **Guide view**: summaries of all chapters (theory/task), phases, links to the complete guideline as PDF in three languages; every activity view shows the matching chapters |
+| A Idea generation | **Ideas view**: catalog of the creativity techniques with category, group size, time, result, strengths, weaknesses and instructions, filter by purpose; list of ideas with technique, function and status; an idea becomes a card with one click; **morphological box** with the functions of the function analysis |
+| B.1 Checklist for requirements | Checklist with the main headings for setting up a requirements list; typical requirements from the appendix of the guideline can be loaded as a starting point |
+| C Function analysis | **Functions view**: function tree with main and subfunctions, “How?” adds a subfunction, “Why?” a more abstract function above; shows which subsystem each function is assigned to |
+| D System structure | **Structure view**: subsystems with discipline and assigned functions, warning for functions not yet assigned, interfaces (mechanical, electrical, data) and an overview diagram; every subsystem is a column of the System-Kanban |
+| F Customizing the guideline | **Customize view**: show or hide activities, Kanban or Scrumban with sprint length, optional WIP limit (shown in the task view), language of the documentation, **company templates** (save a board with structure and typical requirements and start new boards from it) |
 | Task definition and requirements list (activity B) | **Project view**: task definition, requirements list with automatic numbering (A, B, C … / 1, 2, 3 …), fixed/desired, value, priority, criticality, stakeholder, notes |
 | Columns = subsystems, leftmost column = overall system (E.4) | Columns are created from the system structure; the overall-system column always stays first |
 | First card of each column describes the submodule | Submodule card is created with each column, stays on top, and is renamed with its column |
@@ -29,16 +37,18 @@ network at no cost, and can be integrated into other systems through a REST API,
 | Template board (E.8, Fig. E.5) | Board templates: guideline template (overall system, submodules, element card with concept/iterations/version, and a *Tags* column with one explanation card per tag), empty board, filled example |
 | Export as table | CSV (Excel), JSON, complete backup as ZIP including all files, import of JSON and ZIP |
 
-The user interface is in **English by default**; German can be selected with the language button (*EN/DE*) and is remembered per browser.
+The user interface is in **English by default**; German and Portuguese (Brazil) can be selected with the language button (*EN/DE/PT*) and
+are remembered per browser.
 The **example project** is the enclosure of the additive manufacturing (3D printer) test cell from the guideline, with all four
 subsystems (overall system, enclosure for the AM machine, enclosure for the electronics, enclosure door), ten cards with CAD images,
-task definition, and requirements list. It is created automatically on the first start (in English; `SK_SEED_LANGUAGE=de` for German)
-and can be created again in English or German via *New board → Example*. Ready-made backups for import are in [`examples/`](examples/).
+task definition, and requirements list. It also contains ideas, a morphological box, the function tree, the assignment of the functions to the subsystems,
+and the interfaces. It is created automatically on the first start (in English; `SK_SEED_LANGUAGE=de` or `pt` for German or
+Portuguese) and can be created again in the current language via *New board → Example*. Ready-made backups for import are in [`examples/`](examples/).
 The System-Kanban figures of the guideline (E.1, E.2, E.4, E.5 and the card templates in the appendix) are screenshots of this example.
 
 Additional features: **AI integration** (project context, built-in assistant, MCP server for AI tools), full-text search, filter by
 person, history of every change, drag & drop of cards and columns, automatic refresh when colleagues change the board,
-English and German user interface, light and dark mode.
+English, German, and Portuguese (Brazil) user interface, light and dark mode.
 
 ![Project view](docs/project.png)
 
@@ -106,7 +116,7 @@ or download *⋯ → Complete backup (ZIP with files)* per board. A ZIP backup c
 | `SK_ACCESS_TOKEN` | *(empty)* | Optional shared access token. Users sign in once; API and MCP clients send `Authorization: Bearer <token>` |
 | `SK_MAX_UPLOAD_MB` | `50` | Maximum size of an uploaded file |
 | `SK_SEED_EXAMPLE` | `1` | Create the example project on the first start (`0` = start empty) |
-| `SK_SEED_LANGUAGE` | `en` | Language of the example project created on the first start (`en` or `de`) |
+| `SK_SEED_LANGUAGE` | `en` | Language of the example project created on the first start (`en`, `de` or `pt`) |
 | `SK_LLM_BASE_URL` | *(empty)* | OpenAI-compatible API for the built-in assistant, e.g. `http://localhost:11434/v1` (Ollama) |
 | `SK_LLM_MODEL` | *(empty)* | Model name, e.g. `llama3.1` |
 | `SK_LLM_API_KEY` | *(empty)* | API key, if the service needs one |
@@ -181,13 +191,21 @@ pytest -q
 | `app/docs.py` | Documentation, HTML export and project context |
 | `app/mcp.py`, `mcp_stdio.py` | MCP server and stdio bridge |
 | `app/ai.py` | Built-in assistant (OpenAI-compatible API) |
-| `app/static/` | User interface: plain HTML, CSS, and JavaScript without a build step |
+| `app/static/` | User interface: plain HTML, CSS, and JavaScript without a build step; `guide.js` holds the guideline content in three languages |
+| `app/templates.py` | Tags, board templates and the example project in three languages |
+| `app/guideline/` | PDF files of the guideline served in the guide view |
 
 ## Screenshots
 
-| Card with concept, iterations and released version | Task view |
+| Guide view | A Ideas and creativity techniques |
 | --- | --- |
+| ![Guide](docs/guide.png) | ![Ideas](docs/ideas.png) |
+| **C Function analysis** | **D System structure** |
+| ![Functions](docs/functions.png) | ![Structure](docs/structure.png) |
+| **Card with concept, iterations and released version** | **Task view** |
 | ![Card](docs/card.png) | ![Task view](docs/task-view.png) |
+| **F Customize** | |
+| ![Customize](docs/custom.png) | |
 
 ---
 
@@ -195,10 +213,13 @@ pytest -q
 
 System-Kanban ist die Open-Source-Referenzimplementierung des System-Kanban aus dem Leitfaden zur Entwicklung von Sondermaschinen in KMU.
 Spalten sind die Subsysteme der Systemstruktur, Tags zeigen den Status, und jede Karte dokumentiert ihr Element vom Konzept über die
-Iterationen bis zur freigegebenen Version. Aufgabenstellung und Anforderungsliste (Aktivität B) werden in der Projektansicht gepflegt.
+Iterationen bis zur freigegebenen Version. Darüber hinaus setzt die Software alle Aktivitäten des Leitfadens um: Leitfadenansicht mit
+allen Kapiteln, Ideenfindung mit Katalog der Kreativitätstechniken und morphologischem Kasten (A), Aufgabenstellung, Checkliste und
+Anforderungsliste (B), Funktionsanalyse als Funktionsbaum (C), Systemstruktur mit Funktionszuordnung und Schnittstellen (D) und
+Anpassung mit Unternehmensvorlagen, Kanban/Scrumban und WIP-Limit (F).
 Das Werkzeug ist ein Prototyp und kostenlos nutzbar (MIT-Lizenz). Start unter Windows per Doppelklick auf `start.bat`; der Starter
 sucht automatisch einen freien Port und öffnet den Browser. Für den Betrieb im Firmennetz gibt es `--network` oder Docker.
-Beim ersten Start wird das Beispielprojekt aus dem Leitfaden angelegt (Gehäuse für den AM-Prüfstand mit allen Subsystemen; Sicherungen zum Import auf Deutsch und Englisch im Ordner `examples/`). Daten liegen in einem Ordner (SQLite-Datenbank und Dateien); pro Board kann eine vollständige ZIP-Sicherung erstellt werden.
+Beim ersten Start wird das Beispielprojekt aus dem Leitfaden angelegt (Gehäuse für den AM-Prüfstand mit allen Subsystemen; Sicherungen zum Import auf Deutsch, Englisch und Portugiesisch im Ordner `examples/`). Daten liegen in einem Ordner (SQLite-Datenbank und Dateien); pro Board kann eine vollständige ZIP-Sicherung erstellt werden.
 KI-Werkzeuge lassen sich über den Projektkontext, einen eingebauten Assistenten (z. B. mit einem lokalen Sprachmodell) und einen
-MCP-Server einbinden. Die Oberfläche ist auf Deutsch und Englisch verfügbar. Die Software wurde im Auftrag der Autoren von Claude (Anthropic) als Beispielimplementierung programmiert
+MCP-Server einbinden. Die Oberfläche ist auf Englisch, Deutsch und Portugiesisch (Brasilien) verfügbar. Die Software wurde im Auftrag der Autoren von Claude (Anthropic) als Beispielimplementierung programmiert
 und ist durch automatisierte Tests abgesichert; eine Evaluation in einem Industrieprojekt steht noch aus.

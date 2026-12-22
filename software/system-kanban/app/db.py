@@ -115,12 +115,20 @@ CREATE TABLE IF NOT EXISTS requirements (
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS company_templates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    data TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_cards_board ON cards(board_id);
 CREATE INDEX IF NOT EXISTS idx_cards_column ON cards(column_id);
 CREATE INDEX IF NOT EXISTS idx_activity_board ON activity(board_id, id);
 """
 
 JSON_FIELDS = ("assignees", "iterations", "versions", "checklist", "links")
+BOARD_JSON = {"ideas": "[]", "functions": "[]", "interfaces": "[]", "morph": "[]", "req_checklist": "{}", "settings": "{}"}
 
 _lock = threading.RLock()
 
@@ -145,7 +153,13 @@ _schema_ready = [False]
 
 # columns added after the first release; created on start-up if missing
 MIGRATIONS = {
-    "boards": [("task_definition", "TEXT NOT NULL DEFAULT ''"), ("context_notes", "TEXT NOT NULL DEFAULT ''")],
+    "boards": [("task_definition", "TEXT NOT NULL DEFAULT ''"), ("context_notes", "TEXT NOT NULL DEFAULT ''"),
+               ("language", "TEXT NOT NULL DEFAULT 'en'"),
+               # guideline activities A, C, D and F (JSON)
+               ("ideas", "TEXT NOT NULL DEFAULT '[]'"), ("functions", "TEXT NOT NULL DEFAULT '[]'"),
+               ("interfaces", "TEXT NOT NULL DEFAULT '[]'"), ("morph", "TEXT NOT NULL DEFAULT '[]'"),
+               ("req_checklist", "TEXT NOT NULL DEFAULT '{}'"), ("settings", "TEXT NOT NULL DEFAULT '{}'")],
+    "columns": [("function_ids", "TEXT NOT NULL DEFAULT '[]'"), ("discipline", "TEXT NOT NULL DEFAULT ''")],
 }
 
 
@@ -213,4 +227,23 @@ def row_to_card(row: sqlite3.Row) -> dict:
     d = dict(row)
     for f in JSON_FIELDS:
         d[f] = json.loads(d.get(f) or "[]")
+    return d
+
+
+def row_to_board(row) -> dict:
+    d = dict(row)
+    for f, empty in BOARD_JSON.items():
+        try:
+            d[f] = json.loads(d.get(f) or empty)
+        except ValueError:
+            d[f] = json.loads(empty)
+    return d
+
+
+def row_to_column(row) -> dict:
+    d = dict(row)
+    try:
+        d["function_ids"] = json.loads(d.get("function_ids") or "[]")
+    except ValueError:
+        d["function_ids"] = []
     return d

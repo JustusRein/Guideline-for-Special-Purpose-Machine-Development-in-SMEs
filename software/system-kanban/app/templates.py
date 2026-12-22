@@ -46,6 +46,7 @@ TEXT = {
         "iteration_hint": "Document what you tried, decided, and why.",
         "version_hint": "Released version that is ordered or manufactured for the final machine.",
         "tags_column": "Tags",
+        "cad_image": "CAD image",
     },
     "de": {
         "overall": "Gesamtsystem",
@@ -57,14 +58,43 @@ TEXT = {
         "iteration_hint": "Dokumentieren, was versucht und entschieden wurde und warum.",
         "version_hint": "Freigegebene Version, die für die fertige Anlage bestellt oder gefertigt wird.",
         "tags_column": "Tags",
+        "cad_image": "CAD-Bild",
+    },
+    "pt": {
+        "overall": "Sistema completo",
+        "submodule": "Submódulo",
+        "concept_hint": "Ideia geral do elemento: para que serve, quais requisitos e funções ele cumpre?",
+        "overall_summary": "Resumo de todo o projeto: tarefa, requisitos mais importantes e link para a documentação.",
+        "submodule_summary": "Informações gerais sobre o módulo e a função que ele cumpre.",
+        "element": "Primeiro elemento",
+        "iteration_hint": "Documente o que foi tentado e decidido, e por quê.",
+        "version_hint": "Versão liberada que é comprada ou fabricada para a máquina final.",
+        "tags_column": "Tags",
+        "cad_image": "Imagem CAD",
     },
 }
 
 
+TAGS_PT = {'task': ('Tarefa', 'O cartão é uma tarefa a ser concluída. Filtrar por esta tag gera a visão Kanban clássica.'), 'submodule': ('Submódulo', 'Marca o primeiro cartão de cada coluna. Ele descreve o módulo e a função que ele cumpre.'), 'complete_assembly': ('Sistema completo', 'O primeiro cartão da primeira coluna. Ele resume todo o projeto.'), 'waiting_approval': ('Aguardando aprovação', 'O elemento está totalmente desenvolvido e precisa ser aprovado antes de as peças serem compradas ou fabricadas.'), 'waiting_parts': ('Aguardando peças', 'Todas as peças foram compradas ou estão em fabricação. A montagem pode começar quando chegarem.'), 'testing': ('Em teste', 'Peças montadas ou demonstradores estão sendo testados.'), 'on_hold': ('Em espera', 'O trabalho está pausado; outras tarefas têm prioridade no momento.'), 'discuss': ('Discutir', 'Há uma questão em aberto sobre este cartão.'), 'rejected': ('Descartado', 'O elemento foi descartado, mas suas informações são mantidas para a documentação. Mova-o para o fim da coluna.')}
+
+
 def tag_rows(lang: str):
-    i = 0 if lang == "en" else 1
     for pos, t in enumerate(TAGS):
-        yield {"key": t[0], "color": t[1], "name": t[2 + i], "description": t[4 + i], "position": pos}
+        if lang == "pt":
+            name, desc = TAGS_PT[t[0]]
+        else:
+            i = 1 if lang == "de" else 0
+            name, desc = t[2 + i], t[4 + i]
+        yield {"key": t[0], "color": t[1], "name": name, "description": desc, "position": pos}
+
+
+# Settings of a new board (guideline activity F: customizing the guideline)
+DEFAULT_SETTINGS = {
+    "activities": {"A": True, "B": True, "C": True, "D": True, "E": True},
+    "wip_limit": 0,            # 0 = no limit (guideline E.6 recommends but does not require a WIP limit)
+    "allocation": "kanban",    # kanban | scrumban (guideline E.2, E.3)
+    "sprint_weeks": 2,
+}
 
 
 # Example board: enclosure of an additive manufacturing (3D printing) test cell.
@@ -237,3 +267,157 @@ EXAMPLE_DE["columns"] = _german_columns()
 
 def example(lang: str):
     return EXAMPLE_DE if lang == "de" else EXAMPLE
+
+
+# --------------------------------------------------------------------------- example: activities A, C and D
+# Function analysis, system structure (function assignment, interfaces) and ideas of the example project.
+# The ideas are taken from the iterations of the card "Walls for m-enclosure"; the function tree, the door variants
+# and the interfaces illustrate the activities and are not part of the original development process.
+_FUNCS = [  # id, parent, kind, en, de, pt
+    ("f0", "", "main", "Provide an enclosed test environment for the AM machine",
+     "Abgeschlossene Prüfumgebung für die AM-Maschine bereitstellen", "Fornecer um ambiente de teste fechado para a máquina de MA"),
+    ("f1", "f0", "sub", "Separate printing area from surroundings", "Druckraum von der Umgebung trennen", "Separar a área de impressão do ambiente"),
+    ("f1a", "f1", "sub", "Enclose AM machine", "AM-Maschine umschließen", "Envolver a máquina de MA"),
+    ("f1b", "f1", "sub", "Keep temperature stable", "Temperatur stabil halten", "Manter a temperatura estável"),
+    ("f1c", "f1", "sub", "Carry walls", "Wände tragen", "Sustentar as paredes"),
+    ("f2", "f0", "sub", "Protect electronics", "Elektronik schützen", "Proteger a eletrônica"),
+    ("f2a", "f2", "sub", "House power supply and controller", "Netzteil und Steuerung aufnehmen", "Abrigar fonte de alimentação e controlador"),
+    ("f2b", "f2", "sub", "Ventilate electronics", "Elektronik belüften", "Ventilar a eletrônica"),
+    ("f3", "f0", "sub", "Mount sensors and cables flexibly", "Sensoren und Kabel flexibel befestigen", "Fixar sensores e cabos de forma flexível"),
+    ("f3a", "f3", "sub", "Provide mounting grid", "Befestigungsraster bereitstellen", "Oferecer grade de fixação"),
+    ("f3b", "f3", "sub", "Route cables", "Kabel führen", "Conduzir os cabos"),
+    ("f4", "f0", "sub", "Give access for maintenance", "Zugang für Wartung ermöglichen", "Permitir acesso para manutenção"),
+    ("f4a", "f4", "sub", "Open and close access", "Zugang öffnen und schließen", "Abrir e fechar o acesso"),
+    ("f4b", "f4", "sub", "Drive door", "Tür antreiben", "Acionar a porta"),
+]
+_COLUMN_EXTRA = [  # per example column: assigned functions, discipline
+    {"function_ids": ["f0"], "discipline": {"en": "", "de": "", "pt": ""}},
+    {"function_ids": ["f1a", "f1b", "f1c", "f3a", "f3b"], "discipline": {"en": "Mechanics", "de": "Mechanik", "pt": "Mecânica"}},
+    {"function_ids": ["f2a", "f2b"], "discipline": {"en": "Electronics", "de": "Elektronik", "pt": "Eletrônica"}},
+    {"function_ids": ["f4a", "f4b"], "discipline": {"en": "Mechatronics", "de": "Mechatronik", "pt": "Mecatrônica"}},
+]
+_INTERFACES = [  # column index a, b, type, en, de, pt
+    (1, 3, "mechanical", "Door module mounted on the frame of the machine enclosure",
+     "Türmodul am Rahmen des Maschinengehäuses befestigt", "Módulo da porta fixado na estrutura do invólucro da máquina"),
+    (1, 2, "electrical", "Cable pass-through for printer and sensor cables",
+     "Kabeldurchführung für Drucker- und Sensorkabel", "Passagem de cabos da impressora e dos sensores"),
+    (2, 3, "electrical", "Power supply and control signal of the door motor",
+     "Stromversorgung und Steuersignal des Türmotors", "Alimentação e sinal de controle do motor da porta"),
+]
+_IDEAS = [  # technique, status, author, en, de, pt
+    ("brainstorming", "selected", MM, "PETG filament for the walls", "PETG-Filament für die Wände", "Filamento PETG para as paredes"),
+    ("brainstorming", "rejected", MM, "ASA filament for the walls", "ASA-Filament für die Wände", "Filamento ASA para as paredes"),
+    ("brainstorming", "selected", MM, "Multiboard grid system for the walls", "Multiboard-Raster für die Wände", "Sistema de grade Multiboard para as paredes"),
+    ("brainstorming", "rejected", RV, "Multiboard tiles for the floor (not rigid enough)", "Multiboard-Platten für den Boden (nicht steif genug)",
+     "Placas Multiboard para o piso (não são rígidas o suficiente)"),
+    ("brainstorming", "selected", MM, "Self-designed floor panels with grid", "Selbst entworfene Bodenplatten mit Raster", "Placas de piso próprias com grade"),
+]
+_MORPH = [  # function id, options (en, de, pt), chosen index
+    ("f1b", [("PETG walls", "PETG-Wände", "Paredes de PETG"), ("ASA walls", "ASA-Wände", "Paredes de ASA"),
+             ("Insulated panels", "Isolierte Paneele", "Painéis isolados")], 0),
+    ("f3a", [("Multiboard grid", "Multiboard-Raster", "Grade Multiboard"), ("Self-designed grid", "Eigenes Raster", "Grade própria"),
+             ("Slots of aluminium profiles", "Nuten der Aluminiumprofile", "Ranhuras dos perfis de alumínio")], 0),
+    ("f4a", [("Chain link roll-up door", "Kettentür zum Aufrollen", "Porta de elos enrolável"), ("Hinged door", "Drehtür", "Porta de abrir"),
+             ("Sliding door", "Schiebetür", "Porta de correr")], 0),
+]
+_CHECKED = ["geometry", "material", "signals", "safety", "assembly", "operation", "maintenance", "costs", "schedule"]
+
+
+def _extras(lang: str) -> dict:
+    i = {"en": 0, "de": 1, "pt": 2}[lang]
+    return {
+        "functions": [{"id": f[0], "parent": f[1], "kind": f[2], "name": f[3 + i], "note": ""} for f in _FUNCS],
+        "column_extra": [{"function_ids": c["function_ids"], "discipline": c["discipline"][lang]} for c in _COLUMN_EXTRA],
+        "interfaces": [{"id": f"i{n}", "a": a, "b": b, "type": ty, "description": d[i]} for n, (a, b, ty, *d) in enumerate(_INTERFACES)],
+        "ideas": [{"id": f"x{n}", "title": d[i], "description": "", "technique": tech, "status": st, "author": au,
+                   "function_id": "f1b" if n < 2 else "f3a"} for n, (tech, st, au, *d) in enumerate(_IDEAS)],
+        "morph": [{"function_id": fid, "options": [o[i] for o in opts], "chosen": ch} for fid, opts, ch in _MORPH],
+        "req_checklist": {k: True for k in _CHECKED},
+    }
+
+
+# Portuguese (Brazil) version of the example
+EXAMPLE_PT = {
+    "name": "Invólucro para célula de teste de MA",
+    "description": "Projeto de exemplo: invólucro de uma célula de teste de manufatura aditiva (impressão 3D). Retirado de um processo "
+                   "de desenvolvimento exemplar; não foi desenvolvido com o guia e apenas ilustra a estrutura.",
+    "task_definition": "Desenvolver um invólucro para uma célula de teste de manufatura aditiva. O invólucro separa a impressora 3D "
+                       "(máquina de MA) e sua eletrônica do ambiente, mantém a área de impressão a uma temperatura estável e permite "
+                       "fixar sensores e cabos de forma flexível para experimentos. Uma porta dá acesso para manutenção.",
+    "context_notes": "Célula de teste de pesquisa no instituto. As peças são fabricadas internamente sempre que possível (impressão 3D, "
+                     "corte a laser). Responsáveis: MM (invólucros e porta), RV (estruturas, unidade do motor), JR (eletrônica).",
+    "requirements": [
+        ("non_technical", "Prazo", "fixed", "Célula de teste operacional após 6 semanas", "high", "medium", "Gestão", ""),
+        ("non_technical", "Custos de material", "desired", "< 1.500 €", "medium", "low", "Gestão", ""),
+        ("non_technical", "Documentação", "fixed", "System-Kanban com cartões documentados", "medium", "low", "Projeto", ""),
+        ("technical", "Resistência térmica das paredes", "fixed", "≥ 30 °C permanentemente", "high", "high", "Pesquisa", "Seleção de material: PETG ou ASA."),
+        ("technical", "Fixação de sensores", "fixed", "Grade nas paredes e no piso", "high", "medium", "Pesquisa", ""),
+        ("technical", "Gestão de cabos", "desired", "Cabos conduzidos ao longo da grade", "medium", "low", "Pesquisa", ""),
+        ("technical", "Invólucro separado para a eletrônica", "fixed", "Eletrônica fora da área de impressão", "high", "medium", "Segurança", ""),
+        ("technical", "Acesso para manutenção", "fixed", "Módulo de porta com abertura motorizada", "medium", "high", "Operação", "O tamanho da porta afeta a estrutura."),
+    ],
+}
+_PT_COLS = [
+    ("Invólucro para célula de teste de MA", [
+        ("Invólucro para célula de teste de MA",
+         "Invólucro completo da célula de teste, composto pelo invólucro da máquina de MA, pelo invólucro da eletrônica e pela porta.",
+         "Invólucro modular: um invólucro para a máquina de MA e outro para a eletrônica, unidos por uma estrutura comum, com um módulo de porta motorizado."),
+    ]),
+    ("Invólucro da máquina de MA", [
+        ("Invólucro da máquina de MA", "Invólucro em torno da impressora 3D com estrutura e paredes; atualmente em teste.", None),
+        ("Estrutura do invólucro M", None, "Estrutura rígida de perfis de alumínio que sustenta as paredes do invólucro da máquina."),
+        ("Paredes do invólucro M", None, "Paredes resistentes ao calor (30 °C) com uma grade flexível para fixação de sensores e gestão de cabos."),
+    ]),
+    ("Invólucro da eletrônica", [
+        ("Invólucro da eletrônica", "Invólucro separado para fonte de alimentação e controlador; em espera até o invólucro da máquina ser testado.", None),
+        ("Estrutura do invólucro E", None, "Estrutura com piso em grade para fixar os componentes eletrônicos."),
+        ("Paredes do invólucro E", None, "Paredes fechadas com aberturas para cabos e ventilação."),
+    ]),
+    ("Porta do invólucro", [
+        ("Porta do invólucro", "Módulo de porta motorizado que dá acesso à célula de teste.", None),
+        ("Unidade do motor", None, "Unidade do motor que movimenta o módulo de porta de elos."),
+        ("Módulo de porta de elos", None, "Porta flexível feita de elos de corrente que pode ser enrolada."),
+    ]),
+]
+_PT_EXTRA = {
+    "Paredes do invólucro M": {
+        "iterations": [
+            "Ideias: filamento PETG ou ASA; sistema de grade Multiboard (multiboard.io) para paredes e piso; grade própria para paredes e piso.",
+            "Impressão de teste de uma placa de piso com a grade Multiboard: não é rígida o suficiente para o piso.",
+        ],
+        "versions": ["Filamento PETG. Grade Multiboard usada nas paredes, porque já existem suportes para a maioria dos sensores. "
+                     "Placas de piso próprias, porque as placas Multiboard não são rígidas o suficiente."],
+        "checklist": ["Projetar paredes", "Projetar piso", "Projetar fixação das paredes", "Projetar fixação do piso",
+                      "Fabricar paredes e fixações", "Fabricar piso e fixações"],
+        "links": ["Resultados de FEA", "Arquivos G-code de fabricação", "Arquivos CAD", "Desenhos técnicos"],
+    },
+    "Estrutura do invólucro M": {"versions": ["Estrutura de perfis de alumínio 20 × 20 mm."]},
+}
+
+
+def _translated_columns(cols, extra):
+    out = []
+    for (en_name, overall, en_cards), (name, tr_cards) in zip(EXAMPLE["columns"], cols):
+        cards = []
+        for c, (title, summary, concept) in zip(en_cards, tr_cards):
+            c = dict(c, title=title)
+            if summary is not None:
+                c["summary"] = summary
+            if concept is not None:
+                c["concept"] = concept
+            ex = extra.get(title, {})
+            for key, field in (("iterations", "text"), ("versions", "text"), ("checklist", "text"), ("links", "label")):
+                if key in ex:
+                    c[key] = [dict(i, **{field: tx}) for i, tx in zip(c[key], ex[key])]
+            cards.append(c)
+        out.append((name, overall, cards))
+    return out
+
+
+EXAMPLE_PT["columns"] = _translated_columns(_PT_COLS, _PT_EXTRA)
+for _lang, _ex in (("en", EXAMPLE), ("de", EXAMPLE_DE), ("pt", EXAMPLE_PT)):
+    _ex.update(_extras(_lang))
+
+
+def example(lang: str):  # noqa: F811  (replaces the two-language version above)
+    return {"de": EXAMPLE_DE, "pt": EXAMPLE_PT}.get(lang, EXAMPLE)
