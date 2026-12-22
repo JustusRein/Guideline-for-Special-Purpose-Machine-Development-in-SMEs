@@ -53,7 +53,7 @@
             <mxPoint x="390" y="230" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="mYH7FogVZHAqw2kztP50-12" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;" value="Por que isso ocorre?" vertex="1">
+        <mxCell id="mYH7FogVZHAqw2kztP50-12" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;" value="Por quê?" vertex="1">
           <mxGeometry height="30" width="100" x="340" y="180" as="geometry" />
         </mxCell>
         <mxCell id="mYH7FogVZHAqw2kztP50-17" edge="1" parent="1" source="mYH7FogVZHAqw2kztP50-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;">
@@ -61,7 +61,7 @@
             <mxPoint x="510" y="290" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="mYH7FogVZHAqw2kztP50-18" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;" value="Por que isso ocorre?" vertex="1">
+        <mxCell id="mYH7FogVZHAqw2kztP50-18" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;" value="Por quê?" vertex="1">
           <mxGeometry height="30" width="100" x="460" y="240" as="geometry" />
         </mxCell>
         <mxCell id="mYH7FogVZHAqw2kztP50-19" edge="1" parent="1" source="mYH7FogVZHAqw2kztP50-20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;">
@@ -69,7 +69,7 @@
             <mxPoint x="630" y="350" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="mYH7FogVZHAqw2kztP50-20" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;" value="Por que isso ocorre?" vertex="1">
+        <mxCell id="mYH7FogVZHAqw2kztP50-20" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;" value="Por quê?" vertex="1">
           <mxGeometry height="30" width="100" x="580" y="300" as="geometry" />
         </mxCell>
         <mxCell id="mYH7FogVZHAqw2kztP50-21" edge="1" parent="1" source="mYH7FogVZHAqw2kztP50-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;">
@@ -77,7 +77,7 @@
             <mxPoint x="750" y="410" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="mYH7FogVZHAqw2kztP50-22" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;" value="Por que isso ocorre?" vertex="1">
+        <mxCell id="mYH7FogVZHAqw2kztP50-22" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;" value="Por quê?" vertex="1">
           <mxGeometry height="30" width="100" x="700" y="360" as="geometry" />
         </mxCell>
         <mxCell id="mYH7FogVZHAqw2kztP50-23" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=16;" value="Nota: se a última resposta for algo que você não pode controlar, volte à resposta anterior." vertex="1">

@@ -40,10 +40,10 @@
             <mxPoint x="800" y="80" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="xSVA3RHL4w1ip85-TTc1-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=26;" value="Implementação" vertex="1">
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=23;" value="Implementação" vertex="1">
           <mxGeometry height="70" width="180" x="310" y="250" as="geometry" />
         </mxCell>
-        <mxCell id="xSVA3RHL4w1ip85-TTc1-13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;" value="comissionamento e testes" vertex="1">
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=14;" value="comissionamento e testes" vertex="1">
           <mxGeometry height="40" width="130" x="560" y="120" as="geometry" />
         </mxCell>
         <mxCell id="xSVA3RHL4w1ip85-TTc1-15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;" value="descrição da tarefa" vertex="1">

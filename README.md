@@ -7,6 +7,7 @@ including its task-planning and documentation method, the System-Kanban.
 | Folder | Content |
 | --- | --- |
 | [`guideline/`](guideline) | Guideline, version 3, in English, German, and Portuguese (Brazil) (PDF to read, Word to adapt) |
+| [`guideline/figures-pt-br/`](guideline/figures-pt-br) | Portuguese figures of the guideline as editable draw.io files and PNG |
 | [`software/system-kanban/`](software/system-kanban) | Web application that implements the whole guideline with the System-Kanban (prototype, MIT License) |
 
 ## The guideline
