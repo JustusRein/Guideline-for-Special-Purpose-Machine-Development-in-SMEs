@@ -1,0 +1,152 @@
+<mxfile host="Electron">
+  <diagram name="Seite-1" id="TGewiz4jYRcvCrtLxhie">
+    <mxGraphModel dx="841" dy="516" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="g8vx_3cIUcgQgqvkgBsc-1" parent="1" style="html=1;whiteSpace=wrap;" value="&lt;div&gt;Montagem da garrafa&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="90" x="10" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="g8vx_3cIUcgQgqvkgBsc-9" edge="1" parent="1" source="g8vx_3cIUcgQgqvkgBsc-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="g8vx_3cIUcgQgqvkgBsc-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="g8vx_3cIUcgQgqvkgBsc-2" parent="1" style="html=1;whiteSpace=wrap;" value="Instalar a tampa" vertex="1">
+          <mxGeometry height="50" width="90" x="190" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-12" edge="1" parent="1" source="g8vx_3cIUcgQgqvkgBsc-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="DRwEq8Z8ukNQUfY-6pjZ-10">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="375" />
+              <mxPoint x="400" y="465" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-13" edge="1" parent="1" source="g8vx_3cIUcgQgqvkgBsc-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="g8vx_3cIUcgQgqvkgBsc-17">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="375" />
+              <mxPoint x="400" y="285" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g8vx_3cIUcgQgqvkgBsc-4" parent="1" style="html=1;whiteSpace=wrap;" value="Rosquear a tampa" vertex="1">
+          <mxGeometry height="50" width="90" x="300" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="g8vx_3cIUcgQgqvkgBsc-5" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;html=1;rounded=0;endWidth=19;endSize=7;width=28;" value="Por quê?">
+          <mxGeometry height="50" relative="1" width="50" x="-0.1429" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="180" y="374.66" as="sourcePoint" />
+            <mxPoint x="110" y="374.66" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g8vx_3cIUcgQgqvkgBsc-7" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;html=1;rounded=0;endWidth=19;endSize=7;width=28;" value="Como?">
+          <mxGeometry height="50" relative="1" width="50" x="-0.1429" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="200" y="320" as="sourcePoint" />
+            <mxPoint x="270" y="320.2" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="g8vx_3cIUcgQgqvkgBsc-10" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;html=1;rounded=0;endWidth=19;endSize=7;width=28;" value="Como?">
+          <mxGeometry height="50" relative="1" width="50" x="-0.1429" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="310" y="320" as="sourcePoint" />
+            <mxPoint x="380" y="320.2" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-20" edge="1" parent="1" source="g8vx_3cIUcgQgqvkgBsc-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="DRwEq8Z8ukNQUfY-6pjZ-18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="g8vx_3cIUcgQgqvkgBsc-17" parent="1" style="html=1;whiteSpace=wrap;" value="Posicionar a tampa sobre a garrafa" vertex="1">
+          <mxGeometry height="50" width="90" x="413" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="g8vx_3cIUcgQgqvkgBsc-18" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;html=1;rounded=0;endWidth=19;endSize=7;width=28;" value="Como?">
+          <mxGeometry height="50" relative="1" width="50" x="-0.1429" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="423" y="230" as="sourcePoint" />
+            <mxPoint x="493" y="230.2" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-1" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;html=1;rounded=0;endWidth=19;endSize=7;width=28;" value="Como?">
+          <mxGeometry height="50" relative="1" width="50" x="-0.1429" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="423" y="410" as="sourcePoint" />
+            <mxPoint x="493" y="410.2" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-21" edge="1" parent="1" source="DRwEq8Z8ukNQUfY-6pjZ-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="DRwEq8Z8ukNQUfY-6pjZ-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-10" parent="1" style="html=1;whiteSpace=wrap;" value="Posicionar a garrafa" vertex="1">
+          <mxGeometry height="50" width="90" x="413" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-11" edge="1" parent="1" source="g8vx_3cIUcgQgqvkgBsc-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="g8vx_3cIUcgQgqvkgBsc-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-24" edge="1" parent="1" source="DRwEq8Z8ukNQUfY-6pjZ-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="DRwEq8Z8ukNQUfY-6pjZ-15">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="465" />
+              <mxPoint x="620" y="515" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-25" edge="1" parent="1" source="DRwEq8Z8ukNQUfY-6pjZ-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;endFill=0;" target="DRwEq8Z8ukNQUfY-6pjZ-16">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="465" />
+              <mxPoint x="620" y="415" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-14" parent="1" style="html=1;whiteSpace=wrap;" value="Pegar a garrafa" vertex="1">
+          <mxGeometry height="50" width="90" x="520" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-15" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Separar a garrafa" vertex="1">
+          <mxGeometry height="50" width="90" x="630" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-16" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Alinhar a garrafa" vertex="1">
+          <mxGeometry height="50" width="90" x="630" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-17" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;html=1;rounded=0;endWidth=19;endSize=7;width=28;" value="Como?">
+          <mxGeometry height="50" relative="1" width="50" x="-0.1429" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="530" y="410" as="sourcePoint" />
+            <mxPoint x="600" y="410.2" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-26" edge="1" parent="1" source="DRwEq8Z8ukNQUfY-6pjZ-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;endArrow=none;endFill=0;" target="DRwEq8Z8ukNQUfY-6pjZ-23">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="285" />
+              <mxPoint x="620" y="235" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-27" edge="1" parent="1" source="DRwEq8Z8ukNQUfY-6pjZ-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;endFill=0;" target="DRwEq8Z8ukNQUfY-6pjZ-22">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="285" />
+              <mxPoint x="620" y="335" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-18" parent="1" style="html=1;whiteSpace=wrap;" value="Pegar a tampa" vertex="1">
+          <mxGeometry height="50" width="90" x="520" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-19" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;html=1;rounded=0;endWidth=19;endSize=7;width=28;" value="Como?">
+          <mxGeometry height="50" relative="1" width="50" x="-0.1429" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="530" y="230" as="sourcePoint" />
+            <mxPoint x="600" y="230.2" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-22" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Separar a tampa" vertex="1">
+          <mxGeometry height="50" width="90" x="630" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="DRwEq8Z8ukNQUfY-6pjZ-23" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Alinhar a tampa" vertex="1">
+          <mxGeometry height="50" width="90" x="630" y="210" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

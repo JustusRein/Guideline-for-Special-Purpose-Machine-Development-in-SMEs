@@ -1,0 +1,76 @@
+<mxfile host="Electron">
+  <diagram name="Seite-1" id="xOGITavP8fmX-XWcnLuT">
+    <mxGraphModel dx="2308" dy="875" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-1" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="400" y="400" as="sourcePoint" />
+            <mxPoint x="800" y="80" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-7" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="400" y="400" as="sourcePoint" />
+            <mxPoint y="80" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-8" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="400" y="240" as="sourcePoint" />
+            <mxPoint x="200" y="80" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-9" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="600" y="80" as="sourcePoint" />
+            <mxPoint x="400" y="240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-10" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="200" y="80" as="sourcePoint" />
+            <mxPoint x="-2" y="80" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-11" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="600" y="80" as="sourcePoint" />
+            <mxPoint x="800" y="80" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=26;" value="Implementação" vertex="1">
+          <mxGeometry height="70" width="180" x="310" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;" value="comissionamento e testes" vertex="1">
+          <mxGeometry height="40" width="130" x="560" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;" value="descrição da tarefa" vertex="1">
+          <mxGeometry height="40" width="130" x="80" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-16" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;" value="requisitos" vertex="1">
+          <mxGeometry height="40" width="130" x="150" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-17" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;html=1;rounded=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="480" y="160" as="sourcePoint" />
+            <mxPoint x="320" y="160" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-18" edge="1" parent="1" style="shape=flexArrow;endArrow=classic;html=1;rounded=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="520" y="110" as="sourcePoint" />
+            <mxPoint x="280" y="110" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-19" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fontSize=15;" value="validação" vertex="1">
+          <mxGeometry height="20" width="100" x="350" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="xSVA3RHL4w1ip85-TTc1-21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fontSize=15;" value="verificação" vertex="1">
+          <mxGeometry height="20" width="100" x="350" y="130" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
