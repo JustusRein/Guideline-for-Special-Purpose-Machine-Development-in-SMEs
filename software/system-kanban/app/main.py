@@ -32,7 +32,7 @@ MAX_UPLOAD_MB = int(os.environ.get("SK_MAX_UPLOAD_MB", "50"))
 STATIC = os.path.join(os.path.dirname(__file__), "static")
 
 app = FastAPI(
-    title="Methodical Development with System-Kanban",
+    title="SME Development Guideline App with System-Kanban",
     version=VERSION,
     description="Open-source project tool for the guideline for special-purpose machinery development in SMEs "
                 "(activities A to F), with the System-Kanban: columns are subsystems, tags carry the status, cards carry the documentation.",

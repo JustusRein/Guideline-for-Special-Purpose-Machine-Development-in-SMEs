@@ -185,7 +185,7 @@ const I18N = {
 // ------------------------------------------------------------------ i18n: guideline activities A–F (added with version 3 of the guideline)
 const I18N_ACT = {
   en: {
-    appName: 'Methodical Development', appSub: 'with System-Kanban',
+    appName: 'SME Development Guideline App', appSub: 'with System-Kanban',
     viewGuide: 'Guide', viewIdeas: 'A Ideas', viewProject: 'B Requirements', viewFunctions: 'C Functions', viewStructure: 'D Structure',
     viewSystem: 'E System-Kanban', viewCustom: 'F Customize',
     welcomeTitle: 'Develop special-purpose machines with the guideline',
@@ -221,7 +221,7 @@ const I18N_ACT = {
     companyTemplate: 'Company template', exampleName: 'Enclosure for AM test cell',
   },
   de: {
-    appName: 'Methodische Entwicklung', appSub: 'mit System-Kanban', viewGuide: 'Leitfaden', viewIdeas: 'A Ideen', viewProject: 'B Anforderungen', viewFunctions: 'C Funktionen', viewStructure: 'D Struktur',
+    appName: 'Leitfaden-App für KMU', appSub: 'mit System-Kanban', viewGuide: 'Leitfaden', viewIdeas: 'A Ideen', viewProject: 'B Anforderungen', viewFunctions: 'C Funktionen', viewStructure: 'D Struktur',
     viewSystem: 'E System-Kanban', viewCustom: 'F Anpassen',
     welcomeTitle: 'Sondermaschinen mit dem Leitfaden entwickeln',
     welcomeLead: 'Dieses Werkzeug setzt den Leitfaden für die Entwicklung von Sondermaschinen in KMU um: Ideenfindung (A), Aufgabe und Anforderungen (B), Funktionsanalyse (C), Systemstruktur (D) sowie Aufgabenplanung und Dokumentation mit dem System-Kanban (E), anpassbar an das eigene Unternehmen (F). Spalten sind die Subsysteme, Tags zeigen den Status, und jede Karte dokumentiert ihr Element vom Konzept bis zur freigegebenen Version.',
@@ -256,7 +256,7 @@ const I18N_ACT = {
     companyTemplate: 'Unternehmensvorlage', exampleName: 'Gehäuse für AM-Prüfstand',
   },
   pt: {
-    appName: 'Desenvolvimento Metódico', appSub: 'com System-Kanban',
+    appName: 'App do Guia de Desenvolvimento para PMEs', appSub: 'com System-Kanban',
     viewGuide: 'Guia', viewIdeas: 'A Ideias', viewProject: 'B Requisitos', viewFunctions: 'C Funções', viewStructure: 'D Estrutura',
     viewSystem: 'E System-Kanban', viewCustom: 'F Personalizar',
     welcomeTitle: 'Desenvolver máquinas especiais com o guia',

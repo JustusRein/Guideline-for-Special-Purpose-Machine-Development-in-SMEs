@@ -1,6 +1,6 @@
-# Methodical Development with System-Kanban
+# SME Development Guideline App with System-Kanban
 
-*Methodical Development* (German *Methodische Entwicklung*, Portuguese *Desenvolvimento Metódico*) is an open-source
+The *SME Development Guideline App* (German *Leitfaden-App für KMU*, Portuguese *App do Guia de Desenvolvimento para PMEs*) is an open-source
 project tool that implements all activities of the *Guideline for the Development of Special-Purpose Machines in SMEs*.
 Its core is the **System-Kanban**, the task board of the guideline. Its columns are the **subsystems of the system structure**, **tags** carry the status, and every **card documents its element**
 from concept through iterations to the released version (Version 1.0).
@@ -212,7 +212,7 @@ pytest -q
 
 ### Kurzbeschreibung (Deutsch)
 
-*Methodische Entwicklung mit System-Kanban* ist ein Open-Source-Projektwerkzeug, das den Leitfaden zur Entwicklung von Sondermaschinen in KMU umsetzt.
+Die *Leitfaden-App für KMU* (mit System-Kanban) ist ein Open-Source-Projektwerkzeug, das den Leitfaden zur Entwicklung von Sondermaschinen in KMU umsetzt.
 Im Kern steht das System-Kanban.
 Spalten sind die Subsysteme der Systemstruktur, Tags zeigen den Status, und jede Karte dokumentiert ihr Element vom Konzept über die
 Iterationen bis zur freigegebenen Version. Darüber hinaus setzt die Software alle Aktivitäten des Leitfadens um: Leitfadenansicht mit
